@@ -2,5 +2,5 @@ GROUP,PACKAGE,CLASS,INSTRUCTION_MISSED,INSTRUCTION_COVERED,BRANCH_MISSED,BRANCH_
 avenirs-portfolio-statistics,fr.avenirsesr.portfolio.statistics.event.infrastructure.adapter.repository,StatisticEventDatabaseRepository,0,13,0,0,0,3,0,2,0,2
 avenirs-portfolio-statistics,fr.avenirsesr.portfolio,AvenirsPortfolioStatisticsApplication,5,3,0,0,2,1,1,1,1,1
 avenirs-portfolio-statistics,fr.avenirsesr.portfolio.statistics.event.infrastructure.adapter.specification,StatisticEventSpecification,0,104,0,12,0,23,0,15,0,9
-avenirs-portfolio-statistics,fr.avenirsesr.portfolio.statistics.event.domain.service,StatisticEventServiceImpl,12,110,6,18,2,26,6,10,0,4
-avenirs-portfolio-statistics,fr.avenirsesr.portfolio.statistics.event.application.adapter.controller,StatisticEventController,0,122,1,9,0,30,1,8,0,4
+avenirs-portfolio-statistics,fr.avenirsesr.portfolio.statistics.event.domain.service,StatisticEventServiceImpl,12,125,6,22,2,28,6,12,0,4
+avenirs-portfolio-statistics,fr.avenirsesr.portfolio.statistics.event.application.adapter.controller,StatisticEventController,0,112,1,7,0,27,1,7,0,4
