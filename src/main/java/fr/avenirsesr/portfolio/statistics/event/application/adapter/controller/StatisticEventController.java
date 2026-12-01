@@ -1,10 +1,10 @@
 package fr.avenirsesr.portfolio.statistics.event.application.adapter.controller;
 
 import fr.avenirsesr.portfolio.common.data.domain.model.DateFilter;
+import fr.avenirsesr.portfolio.common.statistic.application.adapter.request.StatisticEventCreationRequest;
 import fr.avenirsesr.portfolio.common.statistic.domain.model.enums.EStatisticEventType;
 import fr.avenirsesr.portfolio.statistics.event.application.adapter.dto.CreationResponse;
 import fr.avenirsesr.portfolio.statistics.event.application.adapter.dto.StatisticEventCountDTO;
-import fr.avenirsesr.portfolio.statistics.event.application.adapter.request.StatisticEventCreationRequest;
 import fr.avenirsesr.portfolio.statistics.event.domain.model.StatisticEventCountCriteria;
 import fr.avenirsesr.portfolio.statistics.event.domain.model.StatisticEventData;
 import fr.avenirsesr.portfolio.statistics.event.domain.port.input.StatisticEventService;
@@ -43,24 +43,18 @@ public class StatisticEventController {
   @PreAuthorize("hasAuthority('statistic-event:record')")
   @PostMapping
   public ResponseEntity<CreationResponse> recordEvent(
-      @Valid @RequestBody StatisticEventCreationRequest request,
-      @RequestHeader(name = "X-ADMIN-TOKEN") String token) {
-    HttpStatus rejection = checkAdminToken(token);
-    if (rejection != null) {
-      return ResponseEntity.status(rejection).build();
-    }
-
+      @Valid @RequestBody StatisticEventCreationRequest request) {
     log.debug(
-        "Received request to record statistic event [{}] for user [{}]",
+        "Received request to record statistic event [{}] {}",
         request.eventType(),
-        request.userId());
+        request.eventId());
 
     var recorded =
         statisticEventService.record(
             new StatisticEventData(
                 request.eventId(),
                 request.eventType(),
-                request.userId(),
+                request.actorId(),
                 request.userCategory(),
                 request.occurredAt(),
                 request.objectType(),

@@ -11,6 +11,7 @@ import static org.mockito.Mockito.when;
 import fr.avenirsesr.portfolio.common.data.domain.model.DateFilter;
 import fr.avenirsesr.portfolio.common.error.domain.exception.BusinessException;
 import fr.avenirsesr.portfolio.common.error.domain.model.enums.EErrorCode;
+import fr.avenirsesr.portfolio.common.statistic.domain.model.StatisticEventPayload;
 import fr.avenirsesr.portfolio.common.statistic.domain.model.enums.EStatisticEventType;
 import fr.avenirsesr.portfolio.common.testutils.BddLogger;
 import fr.avenirsesr.portfolio.statistics.event.domain.model.StatisticEvent;
@@ -25,6 +26,9 @@ import java.util.UUID;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -58,7 +62,7 @@ class StatisticEventServiceImplTest {
         verify(statisticEventRepository).save(captor.capture());
         var saved = captor.getValue();
         assertThat(saved.getId()).isNotNull();
-        assertThat(saved.getUserId()).isEqualTo(data.userId());
+        assertThat(saved.getActorId()).isEqualTo(data.actorId());
         assertThat(saved.getEventType()).isEqualTo(data.eventType());
         assertThat(saved.getOccurredAt()).isEqualTo(data.occurredAt());
         assertThat(saved.getUserCategory()).isEqualTo(data.userCategory());
@@ -124,17 +128,37 @@ class StatisticEventServiceImplTest {
         verifyNoInteractions(statisticEventRepository);
       }
 
-      @Test
-      void thenItShouldRejectAnEventWithoutUser() {
-        BddLogger.given("An event without user");
-        var data = StatisticEventFixture.create().withUserId(null).toData();
+      @ParameterizedTest
+      @NullAndEmptySource
+      @ValueSource(strings = " ")
+      void thenItShouldRejectAnEventWithoutActor(String actorId) {
+        BddLogger.given("An event without actor");
+        var data = StatisticEventFixture.create().withActorId(actorId).toData();
 
         BddLogger.when("record is called");
-        BddLogger.then("A NOT_NULL error is raised without any repository access");
+        BddLogger.then("A NOT_BLANK error is raised without any repository access");
         assertThatThrownBy(() -> service.record(data))
             .isInstanceOf(BusinessException.class)
             .extracting("errorCode")
-            .isEqualTo(EErrorCode.NOT_NULL);
+            .isEqualTo(EErrorCode.NOT_BLANK);
+        verifyNoInteractions(statisticEventRepository);
+      }
+    }
+
+    @Nested
+    class AndTheActorIdIsTooLong {
+
+      @Test
+      void thenItShouldRejectTheEvent() {
+        BddLogger.given("An event whose actor id exceeds 64 characters");
+        var data = StatisticEventFixture.create().withActorId("a".repeat(65)).toData();
+
+        BddLogger.when("record is called");
+        BddLogger.then("A TOO_LONG error is raised without any repository access");
+        assertThatThrownBy(() -> service.record(data))
+            .isInstanceOf(BusinessException.class)
+            .extracting("errorCode")
+            .isEqualTo(EErrorCode.TOO_LONG);
         verifyNoInteractions(statisticEventRepository);
       }
     }
@@ -146,7 +170,7 @@ class StatisticEventServiceImplTest {
       void thenItShouldRejectTheEvent() {
         BddLogger.given("An event with more metadata entries than allowed");
         Map<String, Object> metadata = new HashMap<>();
-        for (int i = 0; i <= StatisticEventServiceImpl.MAX_METADATA_ENTRIES; i++) {
+        for (int i = 0; i <= StatisticEventPayload.MAX_METADATA_ENTRIES; i++) {
           metadata.put("key" + i, i);
         }
         var data = StatisticEventFixture.create().withMetadata(metadata).toData();

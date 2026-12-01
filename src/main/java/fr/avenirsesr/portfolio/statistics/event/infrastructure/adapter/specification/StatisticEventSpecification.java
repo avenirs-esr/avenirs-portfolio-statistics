@@ -1,9 +1,9 @@
 package fr.avenirsesr.portfolio.statistics.event.infrastructure.adapter.specification;
 
 import fr.avenirsesr.portfolio.common.data.domain.model.DateFilter;
+import fr.avenirsesr.portfolio.common.statistic.domain.model.StatisticEventMetadataKeys;
 import fr.avenirsesr.portfolio.common.statistic.domain.model.enums.EStatisticEventType;
 import fr.avenirsesr.portfolio.statistics.event.domain.model.StatisticEventCountCriteria;
-import fr.avenirsesr.portfolio.statistics.event.domain.model.StatisticEventMetadataKeys;
 import fr.avenirsesr.portfolio.statistics.event.infrastructure.adapter.model.StatisticEventEntity;
 import java.time.Instant;
 import java.time.LocalDate;
