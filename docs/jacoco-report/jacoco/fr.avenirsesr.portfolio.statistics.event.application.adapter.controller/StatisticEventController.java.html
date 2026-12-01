@@ -63,13 +63,11 @@ public class StatisticEventController {
 <span class="fc" id="L63">                request.userId(),</span>
 <span class="fc" id="L64">                request.userCategory(),</span>
 <span class="fc" id="L65">                request.occurredAt(),</span>
-<span class="fc" id="L66">                request.institutionId(),</span>
-<span class="fc" id="L67">                request.programId(),</span>
-<span class="fc" id="L68">                request.objectType(),</span>
-<span class="fc" id="L69">                request.objectId(),</span>
-<span class="fc" id="L70">                request.metadata()));</span>
+<span class="fc" id="L66">                request.objectType(),</span>
+<span class="fc" id="L67">                request.objectId(),</span>
+<span class="fc" id="L68">                request.metadata()));</span>
 
-<span class="fc" id="L72">    return ResponseEntity.status(HttpStatus.CREATED).body(new CreationResponse(recorded.getId()));</span>
+<span class="fc" id="L70">    return ResponseEntity.status(HttpStatus.CREATED).body(new CreationResponse(recorded.getId()));</span>
   }
 
   @PreAuthorize(&quot;hasAuthority('statistic-event:read')&quot;)
@@ -86,12 +84,12 @@ public class StatisticEventController {
       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
           LocalDate toDate,
       @RequestHeader(name = &quot;X-ADMIN-TOKEN&quot;) String token) {
-<span class="fc" id="L89">    HttpStatus rejection = checkAdminToken(token);</span>
-<span class="fc bfc" id="L90" title="All 2 branches covered.">    if (rejection != null) {</span>
-<span class="fc" id="L91">      return ResponseEntity.status(rejection).build();</span>
+<span class="fc" id="L87">    HttpStatus rejection = checkAdminToken(token);</span>
+<span class="fc bfc" id="L88" title="All 2 branches covered.">    if (rejection != null) {</span>
+<span class="fc" id="L89">      return ResponseEntity.status(rejection).build();</span>
     }
 
-<span class="fc" id="L94">    log.debug(</span>
+<span class="fc" id="L92">    log.debug(</span>
         &quot;Received request to count statistic events (type={}, institutionId={}, fromDate={},&quot;
             + &quot; toDate={})&quot;,
         type,
@@ -99,21 +97,21 @@ public class StatisticEventController {
         fromDate,
         toDate);
 
-<span class="fc" id="L102">    long count =</span>
-<span class="fc" id="L103">        statisticEventService.count(</span>
+<span class="fc" id="L100">    long count =</span>
+<span class="fc" id="L101">        statisticEventService.count(</span>
             new StatisticEventCountCriteria(type, institutionId, new DateFilter(fromDate, toDate)));
 
-<span class="fc" id="L106">    return ResponseEntity.ok(new StatisticEventCountDTO(count));</span>
+<span class="fc" id="L104">    return ResponseEntity.ok(new StatisticEventCountDTO(count));</span>
   }
 
   private HttpStatus checkAdminToken(String token) {
-<span class="pc bpc" id="L110" title="1 of 4 branches missed.">    if (adminToken == null || adminToken.isBlank()) {</span>
-<span class="fc" id="L111">      return HttpStatus.SERVICE_UNAVAILABLE;</span>
+<span class="pc bpc" id="L108" title="1 of 4 branches missed.">    if (adminToken == null || adminToken.isBlank()) {</span>
+<span class="fc" id="L109">      return HttpStatus.SERVICE_UNAVAILABLE;</span>
     }
-<span class="fc bfc" id="L113" title="All 2 branches covered.">    if (!adminToken.equals(token)) {</span>
-<span class="fc" id="L114">      return HttpStatus.FORBIDDEN;</span>
+<span class="fc bfc" id="L111" title="All 2 branches covered.">    if (!adminToken.equals(token)) {</span>
+<span class="fc" id="L112">      return HttpStatus.FORBIDDEN;</span>
     }
-<span class="fc" id="L116">    return null;</span>
+<span class="fc" id="L114">    return null;</span>
   }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>
