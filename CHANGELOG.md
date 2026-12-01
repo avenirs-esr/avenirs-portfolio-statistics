@@ -10,10 +10,13 @@ and [Conventional Commits](https://www.conventionalcommits.org/) standard.
 
 - **Initialization of the statistics micro-service**
     - Collection of the COFOLIO usage events: `POST /statistics/events`, restricted to the internal
-      services (api key), idempotent when the emitter provides an `eventId`.
-    - Count of the collected events by type, institution and period:
+      services (`X-API-Key` and `statistic-event:record`, no admin token), idempotent when the
+      emitter provides an `eventId`.
+    - The actor of an event is a pseudonymized `actorId` (HMAC-SHA256 of its eppn); the institution
+      and the program are optional `metadata` keys.
+    - Count of the collected events by type, institution (`institutionId` metadata key) and period:
       `GET /statistics/events/count`, restricted to `ROLE_SUPER_ADMIN`.
 - **Update process**
     - New database `avenirs_statistics` (schema `dev`), created by `src/main/resources/db/init-db.sql`.
-    - The changelog creates the `statistic_event` table and its three indexes
-      (`event_type, occurred_at`), (`institution_id, occurred_at`) and (`user_id, occurred_at`).
+    - The changelog creates the `statistic_event` table and its two indexes
+      (`event_type, occurred_at`) and (`actor_id, occurred_at`).

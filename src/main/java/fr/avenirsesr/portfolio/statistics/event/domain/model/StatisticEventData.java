@@ -1,6 +1,7 @@
 package fr.avenirsesr.portfolio.statistics.event.domain.model;
 
 import fr.avenirsesr.portfolio.common.data.domain.model.enums.EUserCategory;
+import fr.avenirsesr.portfolio.common.statistic.domain.model.StatisticEventMetadataKeys;
 import fr.avenirsesr.portfolio.common.statistic.domain.model.enums.EStatisticEventType;
 import java.time.Instant;
 import java.util.Map;
@@ -17,7 +18,7 @@ import java.util.UUID;
 public record StatisticEventData(
     UUID eventId,
     EStatisticEventType eventType,
-    UUID userId,
+    String actorId,
     EUserCategory userCategory,
     Instant occurredAt,
     String objectType,

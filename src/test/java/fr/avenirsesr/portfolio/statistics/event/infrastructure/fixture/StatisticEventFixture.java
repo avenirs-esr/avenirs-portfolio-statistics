@@ -1,19 +1,23 @@
 package fr.avenirsesr.portfolio.statistics.event.infrastructure.fixture;
 
 import fr.avenirsesr.portfolio.common.data.domain.model.enums.EUserCategory;
+import fr.avenirsesr.portfolio.common.statistic.domain.model.StatisticEventMetadataKeys;
 import fr.avenirsesr.portfolio.common.statistic.domain.model.enums.EStatisticEventType;
+import fr.avenirsesr.portfolio.common.statistic.domain.service.StatisticActorIdGenerator;
 import fr.avenirsesr.portfolio.statistics.event.domain.model.StatisticEvent;
 import fr.avenirsesr.portfolio.statistics.event.domain.model.StatisticEventData;
-import fr.avenirsesr.portfolio.statistics.event.domain.model.StatisticEventMetadataKeys;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
 public class StatisticEventFixture {
+  private static final StatisticActorIdGenerator ACTOR_ID_GENERATOR =
+      new StatisticActorIdGenerator("fixture-secret");
+
   private UUID eventId;
   private EStatisticEventType eventType = EStatisticEventType.TRACE_CREATED;
-  private UUID userId = UUID.randomUUID();
+  private String actorId = ACTOR_ID_GENERATOR.generate(UUID.randomUUID() + "@univ.fr");
   private EUserCategory userCategory = EUserCategory.STUDENT;
   private Instant occurredAt = Instant.parse("2026-11-20T10:00:00Z");
   private String objectType = "TRACE";
@@ -34,8 +38,8 @@ public class StatisticEventFixture {
     return this;
   }
 
-  public StatisticEventFixture withUserId(UUID userId) {
-    this.userId = userId;
+  public StatisticEventFixture withActorId(String actorId) {
+    this.actorId = actorId;
     return this;
   }
 
@@ -67,7 +71,7 @@ public class StatisticEventFixture {
 
   public StatisticEventData toData() {
     return new StatisticEventData(
-        eventId, eventType, userId, userCategory, occurredAt, objectType, objectId, metadata);
+        eventId, eventType, actorId, userCategory, occurredAt, objectType, objectId, metadata);
   }
 
   public StatisticEvent toModel() {

@@ -10,7 +10,7 @@ import lombok.Getter;
 
 @Getter
 public class StatisticEvent extends AvenirsBaseModel {
-  private final UUID userId;
+  private final String actorId;
   private final EStatisticEventType eventType;
   private final Instant occurredAt;
   private final EUserCategory userCategory;
@@ -22,7 +22,7 @@ public class StatisticEvent extends AvenirsBaseModel {
       UUID id,
       Instant createdAt,
       Instant updatedAt,
-      UUID userId,
+      String actorId,
       EStatisticEventType eventType,
       Instant occurredAt,
       EUserCategory userCategory,
@@ -30,7 +30,7 @@ public class StatisticEvent extends AvenirsBaseModel {
       UUID objectId,
       Map<String, Object> metadata) {
     super(id, createdAt, updatedAt);
-    this.userId = userId;
+    this.actorId = actorId;
     this.eventType = eventType;
     this.occurredAt = occurredAt;
     this.userCategory = userCategory;
@@ -45,7 +45,7 @@ public class StatisticEvent extends AvenirsBaseModel {
         data.eventId() == null ? UUID.randomUUID() : data.eventId(),
         now,
         now,
-        data.userId(),
+        data.actorId(),
         data.eventType(),
         data.occurredAt(),
         data.userCategory(),
@@ -58,7 +58,7 @@ public class StatisticEvent extends AvenirsBaseModel {
       UUID id,
       Instant createdAt,
       Instant updatedAt,
-      UUID userId,
+      String actorId,
       EStatisticEventType eventType,
       Instant occurredAt,
       EUserCategory userCategory,
@@ -69,7 +69,7 @@ public class StatisticEvent extends AvenirsBaseModel {
         id,
         createdAt,
         updatedAt,
-        userId,
+        actorId,
         eventType,
         occurredAt,
         userCategory,

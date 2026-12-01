@@ -7,9 +7,9 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import fr.avenirsesr.portfolio.common.data.domain.model.DateFilter;
+import fr.avenirsesr.portfolio.common.statistic.application.adapter.request.StatisticEventCreationRequest;
 import fr.avenirsesr.portfolio.common.statistic.domain.model.enums.EStatisticEventType;
 import fr.avenirsesr.portfolio.common.testutils.BddLogger;
-import fr.avenirsesr.portfolio.statistics.event.application.adapter.request.StatisticEventCreationRequest;
 import fr.avenirsesr.portfolio.statistics.event.domain.model.StatisticEvent;
 import fr.avenirsesr.portfolio.statistics.event.domain.model.StatisticEventCountCriteria;
 import fr.avenirsesr.portfolio.statistics.event.domain.model.StatisticEventData;
@@ -47,7 +47,7 @@ class StatisticEventControllerTest {
     return new StatisticEventCreationRequest(
         event.getId(),
         event.getEventType(),
-        event.getUserId(),
+        event.getActorId(),
         event.getUserCategory(),
         event.getOccurredAt(),
         event.getObjectType(),
@@ -59,17 +59,17 @@ class StatisticEventControllerTest {
   class WhenRecordingAnEvent {
 
     @Nested
-    class AndTheAdminTokenIsValid {
+    class AndTheRequestIsValid {
 
       @Test
       void thenItShouldReturn201AndPassTheRequestToTheService() {
-        BddLogger.given("A valid statistic event request and a valid admin token");
+        BddLogger.given("A valid statistic event request");
         var event = StatisticEventFixture.create().withEventId(UUID.randomUUID()).toModel();
         var request = requestOf(event);
         when(statisticEventService.record(any())).thenReturn(event);
 
         BddLogger.when("recordEvent is called");
-        var response = controller.recordEvent(request, ADMIN_TOKEN);
+        var response = controller.recordEvent(request);
 
         BddLogger.then("201 Created is returned and the request is passed through to the service");
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
@@ -83,29 +83,12 @@ class StatisticEventControllerTest {
                 new StatisticEventData(
                     request.eventId(),
                     request.eventType(),
-                    request.userId(),
+                    request.actorId(),
                     request.userCategory(),
                     request.occurredAt(),
                     request.objectType(),
                     request.objectId(),
                     request.metadata()));
-      }
-    }
-
-    @Nested
-    class AndTheAdminTokenIsWrong {
-
-      @Test
-      void thenItShouldReturn403AndRecordNothing() {
-        BddLogger.given("A valid statistic event request and a wrong admin token");
-        var request = requestOf(StatisticEventFixture.create().toModel());
-
-        BddLogger.when("recordEvent is called");
-        var response = controller.recordEvent(request, WRONG_TOKEN);
-
-        BddLogger.then("403 Forbidden is returned and the service is not called");
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
-        verifyNoInteractions(statisticEventService);
       }
     }
   }

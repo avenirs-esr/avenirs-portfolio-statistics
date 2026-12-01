@@ -61,7 +61,7 @@ class StatisticEventDatabaseRepositoryIT extends ContainerConfigurationTest {
       var stored = repository.findById(event.getId()).orElseThrow();
 
       BddLogger.then("Every field is read back");
-      assertThat(stored.getUserId()).isEqualTo(event.getUserId());
+      assertThat(stored.getActorId()).isEqualTo(event.getActorId());
       assertThat(stored.getEventType()).isEqualTo(EStatisticEventType.FEEDBACK_REQUESTED);
       assertThat(stored.getOccurredAt()).isEqualTo(event.getOccurredAt());
       assertThat(stored.getUserCategory()).isEqualTo(EUserCategory.STAFF);

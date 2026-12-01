@@ -3,6 +3,7 @@ package fr.avenirsesr.portfolio.statistics.event.infrastructure.adapter.model;
 import fr.avenirsesr.portfolio.common.data.domain.model.enums.EUserCategory;
 import fr.avenirsesr.portfolio.common.data.infrastructure.adapter.model.AvenirsBaseEntity;
 import fr.avenirsesr.portfolio.common.statistic.domain.model.enums.EStatisticEventType;
+import fr.avenirsesr.portfolio.common.statistic.domain.service.StatisticActorIdGenerator;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -23,15 +24,15 @@ import org.hibernate.type.SqlTypes;
     name = "statistic_event",
     indexes = {
       @Index(name = "idx_statistic_event_type_occurred_at", columnList = "event_type, occurred_at"),
-      @Index(name = "idx_statistic_event_user_occurred_at", columnList = "user_id, occurred_at")
+      @Index(name = "idx_statistic_event_actor_occurred_at", columnList = "actor_id, occurred_at")
     })
 @NoArgsConstructor
 @Getter
 @Setter
 public class StatisticEventEntity extends AvenirsBaseEntity {
 
-  @Column(name = "user_id", nullable = false)
-  private UUID userId;
+  @Column(name = "actor_id", nullable = false, length = StatisticActorIdGenerator.ACTOR_ID_LENGTH)
+  private String actorId;
 
   @Enumerated(EnumType.STRING)
   @Column(name = "event_type", nullable = false, length = 64)
@@ -58,7 +59,7 @@ public class StatisticEventEntity extends AvenirsBaseEntity {
       UUID id,
       Instant createdAt,
       Instant updatedAt,
-      UUID userId,
+      String actorId,
       EStatisticEventType eventType,
       Instant occurredAt,
       EUserCategory userCategory,
@@ -68,7 +69,7 @@ public class StatisticEventEntity extends AvenirsBaseEntity {
     this.setId(id);
     this.setCreatedAt(createdAt);
     this.setUpdatedAt(updatedAt);
-    this.userId = userId;
+    this.actorId = actorId;
     this.eventType = eventType;
     this.occurredAt = occurredAt;
     this.userCategory = userCategory;
@@ -81,7 +82,7 @@ public class StatisticEventEntity extends AvenirsBaseEntity {
       UUID id,
       Instant createdAt,
       Instant updatedAt,
-      UUID userId,
+      String actorId,
       EStatisticEventType eventType,
       Instant occurredAt,
       EUserCategory userCategory,
@@ -92,7 +93,7 @@ public class StatisticEventEntity extends AvenirsBaseEntity {
         id,
         createdAt,
         updatedAt,
-        userId,
+        actorId,
         eventType,
         occurredAt,
         userCategory,

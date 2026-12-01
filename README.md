@@ -7,14 +7,33 @@ engagement, usages du portfolio).
 La collecte est séparée de la restitution : les événements sont conservés indépendamment de tout
 tableau de bord, et leur lecture est réservée au rôle `ROLE_SUPER_ADMIN`.
 
-| Méthode | Chemin                     | Sécurité                                                                 | Usage                                          |
-|---------|----------------------------|--------------------------------------------------------------------------|------------------------------------------------|
-| POST    | `/statistics/events`       | `X-ADMIN-TOKEN` + permission `statistic-event:record` (`ROLE_SUPER_ADMIN`) | Enregistre un événement (idempotent par `eventId`). |
-| GET     | `/statistics/events/count` | `X-ADMIN-TOKEN` + permission `statistic-event:read` (`ROLE_SUPER_ADMIN`)   | Compte les événements par type, établissement et période. |
+| Méthode | Chemin                     | Sécurité                                                                  | Usage                                                                         |
+|---------|----------------------------|---------------------------------------------------------------------------|-------------------------------------------------------------------------------|
+| POST    | `/statistics/events`       | `X-API-Key` (services internes) + permission `statistic-event:record`     | Enregistre un événement (idempotent par `eventId`).                           |
+| GET     | `/statistics/events/count` | `X-ADMIN-TOKEN` + permission `statistic-event:read` (`ROLE_SUPER_ADMIN`)  | Compte les événements par type, établissement (clé de metadata `institutionId`) et période. |
 
 `X-ADMIN-TOKEN` est comparé à la propriété `admin.token` (`403` si incorrect, `503` si non configurée).
 L'authentification elle-même (contexte HMAC signé, ou `X-API-Key` pour les appels de service à
 service) reste requise en amont.
+
+### Contrat d'un événement
+
+| Champ          | Obligatoire | Description                                                                                  |
+|----------------|-------------|----------------------------------------------------------------------------------------------|
+| `eventId`      | non         | Identifiant choisi par l'émetteur, rend l'enregistrement idempotent.                         |
+| `eventType`    | oui         | Type d'événement (`EStatisticEventType`).                                                    |
+| `actorId`      | oui         | Identifiant pseudonymisé de l'acteur : HMAC-SHA256 de son eppn (64 caractères au plus). L'eppn n'est jamais reçu. |
+| `userCategory` | oui         | Catégorie de l'acteur (`STUDENT`, `STAFF`).                                                  |
+| `occurredAt`   | oui         | Date de l'action.                                                                            |
+| `objectType` / `objectId` | non | Cible de l'action (ex. `ACTIVITY` et son identifiant).                                |
+| `metadata`     | non         | Données complémentaires (20 entrées au plus).                                                |
+
+Le rattachement à un établissement ou à une formation est optionnel : il est porté par les clés
+`institutionId` et `programId` de `metadata` (`StatisticEventMetadataKeys`), renseignées seulement
+lorsque l'action s'y rattache (activité, feedback, évaluation…).
+
+Les services émetteurs utilisent le port `StatisticEventPublisher` de `avenirs-portfolio-common`
+(propriétés `avenirs.statistics.*`, voir le README de la lib).
 
 ## 🚀 Prérequis
 

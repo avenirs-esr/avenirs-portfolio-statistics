@@ -63,7 +63,7 @@ public class StatisticEventControllerIT extends ContainerConfigurationTest {
     {
       %s
       "eventType": "%s",
-      "userId": "%s",
+      "actorId": "%s",
       "userCategory": "STUDENT",
       "occurredAt": "%s",
       "objectType": "TRACE",
@@ -85,7 +85,6 @@ public class StatisticEventControllerIT extends ContainerConfigurationTest {
         .post()
         .uri(BASE_PATH)
         .header(AvenirsSecurityHeaders.API_KEY, apiKey)
-        .header(ADMIN_TOKEN_HEADER, adminToken)
         .contentType(MediaType.APPLICATION_JSON)
         .bodyValue(body)
         .exchange();
@@ -95,14 +94,14 @@ public class StatisticEventControllerIT extends ContainerConfigurationTest {
   class WhenRecordingAnEvent {
 
     @Nested
-    class AndTheCallerIsAnInternalServiceWithAValidToken {
+    class AndTheCallerIsAnInternalService {
 
       @Test
       void thenItShouldReturn201AndStoreTheEvent() {
         BddLogger.given("A valid statistic event with an emitter id");
         var eventId = UUID.randomUUID();
 
-        BddLogger.when("POST /statistics/events is called with the api key and the admin token");
+        BddLogger.when("POST /statistics/events is called with the api key only");
         var response = postWithApiKey(eventBody(eventId, "2026-11-20T10:00:00Z"));
 
         BddLogger.then("201 Created is returned and the event is stored");
@@ -134,7 +133,7 @@ public class StatisticEventControllerIT extends ContainerConfigurationTest {
 
       @Test
       void thenItShouldReturn400AndStoreNothing() {
-        BddLogger.given("An event without user");
+        BddLogger.given("An event without actor");
 
         BddLogger.when("POST /statistics/events is called");
         var response =
@@ -142,13 +141,13 @@ public class StatisticEventControllerIT extends ContainerConfigurationTest {
                 "{\"eventType\": \"TRACE_CREATED\", \"userCategory\": \"STUDENT\","
                     + " \"occurredAt\": \"2026-11-20T10:00:00Z\"}");
 
-        BddLogger.then("400 Bad Request is returned with NOT_NULL and nothing is stored");
+        BddLogger.then("400 Bad Request is returned with NOT_BLANK and nothing is stored");
         response
             .expectStatus()
             .isBadRequest()
             .expectBody()
             .jsonPath("$.code")
-            .isEqualTo("NOT_NULL");
+            .isEqualTo("NOT_BLANK");
         assertThat(statisticEventJpaRepository.count()).isZero();
       }
     }
@@ -209,37 +208,12 @@ public class StatisticEventControllerIT extends ContainerConfigurationTest {
                 .uri(BASE_PATH)
                 .header(AvenirsSecurityHeaders.SIGNED_CONTEXT, staffPayload)
                 .header(AvenirsSecurityHeaders.CONTEXT_SIGNATURE, staffSignature)
-                .header(ADMIN_TOKEN_HEADER, adminToken)
                 .contentType(MediaType.APPLICATION_JSON)
                 .bodyValue(eventBody(null, "2026-11-20T10:00:00Z"))
                 .exchange();
 
         BddLogger.then("403 Forbidden is returned");
         response.expectStatus().isForbidden();
-      }
-    }
-
-    @Nested
-    class AndTheAdminTokenIsWrong {
-
-      @Test
-      void thenItShouldReturn403AndStoreNothing() {
-        BddLogger.given("A valid statistic event and a wrong admin token");
-
-        BddLogger.when("POST /statistics/events is called with the api key");
-        var response =
-            webTestClient
-                .post()
-                .uri(BASE_PATH)
-                .header(AvenirsSecurityHeaders.API_KEY, apiKey)
-                .header(ADMIN_TOKEN_HEADER, "wrong-token")
-                .contentType(MediaType.APPLICATION_JSON)
-                .bodyValue(eventBody(null, "2026-11-20T10:00:00Z"))
-                .exchange();
-
-        BddLogger.then("403 Forbidden is returned and nothing is stored");
-        response.expectStatus().isForbidden();
-        assertThat(statisticEventJpaRepository.count()).isZero();
       }
     }
   }

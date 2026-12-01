@@ -14,7 +14,7 @@
             <column defaultValueComputed="CURRENT_TIMESTAMP" name="updated_at" type="TIMESTAMP WITH TIME ZONE">
                 <constraints nullable="false"/>
             </column>
-            <column name="user_id" type="UUID">
+            <column name="actor_id" type="VARCHAR(64)">
                 <constraints nullable="false"/>
             </column>
             <column name="event_type" type="VARCHAR(64)">
@@ -38,8 +38,8 @@
         </createIndex>
     </changeSet>
     <changeSet author="nathp (generated)" id="1795600800000-4">
-        <createIndex indexName="idx_statistic_event_user_occurred_at" tableName="statistic_event">
-            <column name="user_id"/>
+        <createIndex indexName="idx_statistic_event_actor_occurred_at" tableName="statistic_event">
+            <column name="actor_id"/>
             <column name="occurred_at"/>
         </createIndex>
     </changeSet>

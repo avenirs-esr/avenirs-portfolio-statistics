@@ -1,5 +1,8 @@
 package fr.avenirsesr.portfolio.statistics.event.domain.service;
 
+import static fr.avenirsesr.portfolio.common.statistic.domain.model.StatisticEventPayload.MAX_METADATA_ENTRIES;
+import static fr.avenirsesr.portfolio.common.statistic.domain.service.StatisticActorIdGenerator.ACTOR_ID_LENGTH;
+
 import fr.avenirsesr.portfolio.common.data.domain.model.DateFilter;
 import fr.avenirsesr.portfolio.common.error.domain.exception.BusinessException;
 import fr.avenirsesr.portfolio.common.error.domain.exception.FieldValidationException;
@@ -15,7 +18,6 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 @AllArgsConstructor
 public class StatisticEventServiceImpl implements StatisticEventService {
-  public static final int MAX_METADATA_ENTRIES = 20;
 
   private final StatisticEventRepository statisticEventRepository;
 
@@ -53,8 +55,11 @@ public class StatisticEventServiceImpl implements StatisticEventService {
     if (data.eventType() == null) {
       throw new FieldValidationException(EErrorCode.NOT_NULL, "eventType");
     }
-    if (data.userId() == null) {
-      throw new FieldValidationException(EErrorCode.NOT_NULL, "userId");
+    if (data.actorId() == null || data.actorId().isBlank()) {
+      throw new FieldValidationException(EErrorCode.NOT_BLANK, "actorId");
+    }
+    if (data.actorId().length() > ACTOR_ID_LENGTH) {
+      throw new FieldValidationException(EErrorCode.TOO_LONG, "actorId");
     }
     if (data.userCategory() == null) {
       throw new FieldValidationException(EErrorCode.NOT_NULL, "userCategory");
