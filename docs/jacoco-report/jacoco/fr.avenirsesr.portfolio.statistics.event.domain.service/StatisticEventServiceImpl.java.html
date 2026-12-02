@@ -61,8 +61,8 @@ public class StatisticEventServiceImpl implements StatisticEventService {
 <span class="fc bfc" id="L61" title="All 2 branches covered.">    if (data.actorId().length() &gt; ACTOR_ID_LENGTH) {</span>
 <span class="fc" id="L62">      throw new FieldValidationException(EErrorCode.TOO_LONG, &quot;actorId&quot;);</span>
     }
-<span class="pc bpc" id="L64" title="1 of 2 branches missed.">    if (data.userCategory() == null) {</span>
-<span class="nc" id="L65">      throw new FieldValidationException(EErrorCode.NOT_NULL, &quot;userCategory&quot;);</span>
+<span class="pc bpc" id="L64" title="1 of 2 branches missed.">    if (data.actorCategory() == null) {</span>
+<span class="nc" id="L65">      throw new FieldValidationException(EErrorCode.NOT_NULL, &quot;actorCategory&quot;);</span>
     }
 <span class="pc bpc" id="L67" title="1 of 2 branches missed.">    if (data.occurredAt() == null) {</span>
 <span class="nc" id="L68">      throw new FieldValidationException(EErrorCode.NOT_NULL, &quot;occurredAt&quot;);</span>
