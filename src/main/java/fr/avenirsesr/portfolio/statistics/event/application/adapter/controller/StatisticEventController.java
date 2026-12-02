@@ -55,7 +55,7 @@ public class StatisticEventController {
                 request.eventId(),
                 request.eventType(),
                 request.actorId(),
-                request.userCategory(),
+                request.actorCategory(),
                 request.occurredAt(),
                 request.objectType(),
                 request.objectId(),

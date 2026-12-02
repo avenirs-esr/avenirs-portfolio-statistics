@@ -65,7 +65,7 @@ class StatisticEventServiceImplTest {
         assertThat(saved.getActorId()).isEqualTo(data.actorId());
         assertThat(saved.getEventType()).isEqualTo(data.eventType());
         assertThat(saved.getOccurredAt()).isEqualTo(data.occurredAt());
-        assertThat(saved.getUserCategory()).isEqualTo(data.userCategory());
+        assertThat(saved.getActorCategory()).isEqualTo(data.actorCategory());
         assertThat(saved.getObjectType()).isEqualTo(data.objectType());
         assertThat(saved.getObjectId()).isEqualTo(data.objectId());
         assertThat(saved.getMetadata()).isEqualTo(data.metadata());

@@ -64,7 +64,7 @@ public class StatisticEventControllerIT extends ContainerConfigurationTest {
       %s
       "eventType": "%s",
       "actorId": "%s",
-      "userCategory": "STUDENT",
+      "actorCategory": "STUDENT",
       "occurredAt": "%s",
       "objectType": "TRACE",
       "objectId": "%s",
@@ -138,7 +138,7 @@ public class StatisticEventControllerIT extends ContainerConfigurationTest {
         BddLogger.when("POST /statistics/events is called");
         var response =
             postWithApiKey(
-                "{\"eventType\": \"TRACE_CREATED\", \"userCategory\": \"STUDENT\","
+                "{\"eventType\": \"TRACE_CREATED\", \"actorCategory\": \"STUDENT\","
                     + " \"occurredAt\": \"2026-11-20T10:00:00Z\"}");
 
         BddLogger.then("400 Bad Request is returned with NOT_BLANK and nothing is stored");

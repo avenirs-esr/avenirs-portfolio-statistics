@@ -42,8 +42,8 @@ public class StatisticEventEntity extends AvenirsBaseEntity {
   private Instant occurredAt;
 
   @Enumerated(EnumType.STRING)
-  @Column(name = "user_category", nullable = false, length = 32)
-  private EUserCategory userCategory;
+  @Column(name = "actor_category", nullable = false, length = 32)
+  private EUserCategory actorCategory;
 
   @Column(name = "object_type", length = 64)
   private String objectType;
@@ -62,7 +62,7 @@ public class StatisticEventEntity extends AvenirsBaseEntity {
       String actorId,
       EStatisticEventType eventType,
       Instant occurredAt,
-      EUserCategory userCategory,
+      EUserCategory actorCategory,
       String objectType,
       UUID objectId,
       Map<String, Object> metadata) {
@@ -72,7 +72,7 @@ public class StatisticEventEntity extends AvenirsBaseEntity {
     this.actorId = actorId;
     this.eventType = eventType;
     this.occurredAt = occurredAt;
-    this.userCategory = userCategory;
+    this.actorCategory = actorCategory;
     this.objectType = objectType;
     this.objectId = objectId;
     this.metadata = metadata;
@@ -85,7 +85,7 @@ public class StatisticEventEntity extends AvenirsBaseEntity {
       String actorId,
       EStatisticEventType eventType,
       Instant occurredAt,
-      EUserCategory userCategory,
+      EUserCategory actorCategory,
       String objectType,
       UUID objectId,
       Map<String, Object> metadata) {
@@ -96,7 +96,7 @@ public class StatisticEventEntity extends AvenirsBaseEntity {
         actorId,
         eventType,
         occurredAt,
-        userCategory,
+        actorCategory,
         objectType,
         objectId,
         metadata);

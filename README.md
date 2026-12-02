@@ -23,7 +23,7 @@ service) reste requise en amont.
 | `eventId`      | non         | Identifiant choisi par l'émetteur, rend l'enregistrement idempotent.                         |
 | `eventType`    | oui         | Type d'événement (`EStatisticEventType`).                                                    |
 | `actorId`      | oui         | Identifiant pseudonymisé de l'acteur : HMAC-SHA256 de son eppn (64 caractères au plus). L'eppn n'est jamais reçu. |
-| `userCategory` | oui         | Catégorie de l'acteur (`STUDENT`, `STAFF`).                                                  |
+| `actorCategory` | oui         | Catégorie de l'acteur (`STUDENT`, `STAFF`).                                                  |
 | `occurredAt`   | oui         | Date de l'action.                                                                            |
 | `objectType` / `objectId` | non | Cible de l'action (ex. `ACTIVITY` et son identifiant).                                |
 | `metadata`     | non         | Données complémentaires (20 entrées au plus).                                                |

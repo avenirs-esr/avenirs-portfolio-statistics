@@ -17,7 +17,7 @@ public class StatisticEventMapper implements Mapper<StatisticEventEntity, Statis
         event.getActorId(),
         event.getEventType(),
         event.getOccurredAt(),
-        event.getUserCategory(),
+        event.getActorCategory(),
         event.getObjectType(),
         event.getObjectId(),
         event.getMetadata());
@@ -32,7 +32,7 @@ public class StatisticEventMapper implements Mapper<StatisticEventEntity, Statis
         entity.getActorId(),
         entity.getEventType(),
         entity.getOccurredAt(),
-        entity.getUserCategory(),
+        entity.getActorCategory(),
         entity.getObjectType(),
         entity.getObjectId(),
         entity.getMetadata());

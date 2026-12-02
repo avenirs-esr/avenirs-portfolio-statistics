@@ -61,8 +61,8 @@ public class StatisticEventServiceImpl implements StatisticEventService {
     if (data.actorId().length() > ACTOR_ID_LENGTH) {
       throw new FieldValidationException(EErrorCode.TOO_LONG, "actorId");
     }
-    if (data.userCategory() == null) {
-      throw new FieldValidationException(EErrorCode.NOT_NULL, "userCategory");
+    if (data.actorCategory() == null) {
+      throw new FieldValidationException(EErrorCode.NOT_NULL, "actorCategory");
     }
     if (data.occurredAt() == null) {
       throw new FieldValidationException(EErrorCode.NOT_NULL, "occurredAt");
