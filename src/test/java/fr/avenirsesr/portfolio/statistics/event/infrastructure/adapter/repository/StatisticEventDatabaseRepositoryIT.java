@@ -50,7 +50,7 @@ class StatisticEventDatabaseRepositoryIT extends ContainerConfigurationTest {
           StatisticEventFixture.create()
               .withEventId(UUID.randomUUID())
               .withEventType(EStatisticEventType.FEEDBACK_REQUESTED)
-              .withUserCategory(EUserCategory.STAFF)
+              .withActorCategory(EUserCategory.STAFF)
               .withMetadata(Map.of("source", "activity"))
               .toModel();
 
@@ -64,7 +64,7 @@ class StatisticEventDatabaseRepositoryIT extends ContainerConfigurationTest {
       assertThat(stored.getActorId()).isEqualTo(event.getActorId());
       assertThat(stored.getEventType()).isEqualTo(EStatisticEventType.FEEDBACK_REQUESTED);
       assertThat(stored.getOccurredAt()).isEqualTo(event.getOccurredAt());
-      assertThat(stored.getUserCategory()).isEqualTo(EUserCategory.STAFF);
+      assertThat(stored.getActorCategory()).isEqualTo(EUserCategory.STAFF);
       assertThat(stored.getObjectType()).isEqualTo(event.getObjectType());
       assertThat(stored.getObjectId()).isEqualTo(event.getObjectId());
       assertThat(stored.getMetadata()).isEqualTo(Map.of("source", "activity"));

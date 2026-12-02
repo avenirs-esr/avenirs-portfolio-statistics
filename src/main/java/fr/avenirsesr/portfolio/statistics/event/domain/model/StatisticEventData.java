@@ -19,7 +19,7 @@ public record StatisticEventData(
     UUID eventId,
     EStatisticEventType eventType,
     String actorId,
-    EUserCategory userCategory,
+    EUserCategory actorCategory,
     Instant occurredAt,
     String objectType,
     UUID objectId,

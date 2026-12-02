@@ -13,7 +13,7 @@ public class StatisticEvent extends AvenirsBaseModel {
   private final String actorId;
   private final EStatisticEventType eventType;
   private final Instant occurredAt;
-  private final EUserCategory userCategory;
+  private final EUserCategory actorCategory;
   private final String objectType;
   private final UUID objectId;
   private final Map<String, Object> metadata;
@@ -25,7 +25,7 @@ public class StatisticEvent extends AvenirsBaseModel {
       String actorId,
       EStatisticEventType eventType,
       Instant occurredAt,
-      EUserCategory userCategory,
+      EUserCategory actorCategory,
       String objectType,
       UUID objectId,
       Map<String, Object> metadata) {
@@ -33,7 +33,7 @@ public class StatisticEvent extends AvenirsBaseModel {
     this.actorId = actorId;
     this.eventType = eventType;
     this.occurredAt = occurredAt;
-    this.userCategory = userCategory;
+    this.actorCategory = actorCategory;
     this.objectType = objectType;
     this.objectId = objectId;
     this.metadata = metadata == null ? null : Map.copyOf(metadata);
@@ -48,7 +48,7 @@ public class StatisticEvent extends AvenirsBaseModel {
         data.actorId(),
         data.eventType(),
         data.occurredAt(),
-        data.userCategory(),
+        data.actorCategory(),
         data.objectType(),
         data.objectId(),
         data.metadata());
@@ -61,7 +61,7 @@ public class StatisticEvent extends AvenirsBaseModel {
       String actorId,
       EStatisticEventType eventType,
       Instant occurredAt,
-      EUserCategory userCategory,
+      EUserCategory actorCategory,
       String objectType,
       UUID objectId,
       Map<String, Object> metadata) {
@@ -72,7 +72,7 @@ public class StatisticEvent extends AvenirsBaseModel {
         actorId,
         eventType,
         occurredAt,
-        userCategory,
+        actorCategory,
         objectType,
         objectId,
         metadata);

@@ -18,7 +18,7 @@ public class StatisticEventFixture {
   private UUID eventId;
   private EStatisticEventType eventType = EStatisticEventType.TRACE_CREATED;
   private String actorId = ACTOR_ID_GENERATOR.generate(UUID.randomUUID() + "@univ.fr");
-  private EUserCategory userCategory = EUserCategory.STUDENT;
+  private EUserCategory actorCategory = EUserCategory.STUDENT;
   private Instant occurredAt = Instant.parse("2026-11-20T10:00:00Z");
   private String objectType = "TRACE";
   private UUID objectId = UUID.randomUUID();
@@ -43,8 +43,8 @@ public class StatisticEventFixture {
     return this;
   }
 
-  public StatisticEventFixture withUserCategory(EUserCategory userCategory) {
-    this.userCategory = userCategory;
+  public StatisticEventFixture withActorCategory(EUserCategory actorCategory) {
+    this.actorCategory = actorCategory;
     return this;
   }
 
@@ -71,7 +71,7 @@ public class StatisticEventFixture {
 
   public StatisticEventData toData() {
     return new StatisticEventData(
-        eventId, eventType, actorId, userCategory, occurredAt, objectType, objectId, metadata);
+        eventId, eventType, actorId, actorCategory, occurredAt, objectType, objectId, metadata);
   }
 
   public StatisticEvent toModel() {
