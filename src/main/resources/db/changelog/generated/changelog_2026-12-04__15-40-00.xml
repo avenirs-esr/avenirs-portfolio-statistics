@@ -1,0 +1,21 @@
+<?xml version="1.1" encoding="UTF-8" standalone="no"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet author="nathp" id="1796395200000-1">
+        <dropIndex indexName="idx_statistic_event_user_occurred_at" tableName="statistic_event"/>
+    </changeSet>
+    <changeSet author="nathp" id="1796395200000-2">
+        <renameColumn tableName="statistic_event" oldColumnName="user_id" newColumnName="actor_id"/>
+        <modifyDataType tableName="statistic_event" columnName="actor_id" newDataType="VARCHAR(64)"/>
+    </changeSet>
+    <changeSet author="nathp" id="1796395200000-3">
+        <renameColumn tableName="statistic_event" oldColumnName="user_category" newColumnName="actor_category"/>
+    </changeSet>
+    <changeSet author="nathp" id="1796395200000-4">
+        <createIndex indexName="idx_statistic_event_actor_occurred_at" tableName="statistic_event">
+            <column name="actor_id"/>
+            <column name="occurred_at"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>
