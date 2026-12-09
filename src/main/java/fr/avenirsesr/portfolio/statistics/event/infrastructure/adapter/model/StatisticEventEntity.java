@@ -24,7 +24,10 @@ import org.hibernate.type.SqlTypes;
     name = "statistic_event",
     indexes = {
       @Index(name = "idx_statistic_event_type_occurred_at", columnList = "event_type, occurred_at"),
-      @Index(name = "idx_statistic_event_actor_occurred_at", columnList = "actor_id, occurred_at")
+      @Index(name = "idx_statistic_event_actor_occurred_at", columnList = "actor_id, occurred_at"),
+      @Index(
+          name = "idx_statistic_event_type_actor_occurred_at",
+          columnList = "event_type, actor_id, occurred_at")
     })
 @NoArgsConstructor
 @Getter

@@ -64,6 +64,13 @@ public class StatisticEventFixture {
     return this;
   }
 
+  public StatisticEventFixture withProgramId(UUID programId) {
+    var attached = new HashMap<String, Object>(metadata == null ? Map.of() : metadata);
+    attached.put(StatisticEventMetadataKeys.PROGRAM_ID, programId.toString());
+    this.metadata = attached;
+    return this;
+  }
+
   public StatisticEventFixture withMetadata(Map<String, Object> metadata) {
     this.metadata = metadata;
     return this;
