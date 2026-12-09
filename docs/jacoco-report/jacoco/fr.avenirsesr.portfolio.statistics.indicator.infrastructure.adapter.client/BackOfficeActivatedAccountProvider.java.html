@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>BackOfficeActivatedAccountProvider.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">avenirs-portfolio-statistics</a> &gt; <a href="index.source.html" class="el_package">fr.avenirsesr.portfolio.statistics.indicator.infrastructure.adapter.client</a> &gt; <span class="el_source">BackOfficeActivatedAccountProvider.java</span></div><h1>BackOfficeActivatedAccountProvider.java</h1><pre class="source lang-java linenums">package fr.avenirsesr.portfolio.statistics.indicator.infrastructure.adapter.client;
+
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import fr.avenirsesr.portfolio.statistics.indicator.domain.model.IndicatorFilter;
+import fr.avenirsesr.portfolio.statistics.indicator.domain.port.output.ActivatedAccountProvider;
+import java.time.Duration;
+import java.util.Optional;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.web.reactive.function.client.WebClient;
+
+<span class="fc" id="L12">@Slf4j</span>
+@RequiredArgsConstructor
+public class BackOfficeActivatedAccountProvider implements ActivatedAccountProvider {
+
+  private static final String ACCOUNTS_PATH = &quot;/back-office/admin/statistics/accounts&quot;;
+
+  private final WebClient webClient;
+  private final Duration timeout;
+
+  @Override
+  public Optional&lt;Long&gt; countActivatedAccounts(IndicatorFilter filter) {
+    try {
+<span class="pc" id="L24">      return Optional.ofNullable(</span>
+              webClient
+<span class="fc" id="L26">                  .get()</span>
+<span class="fc" id="L27">                  .uri(</span>
+                      uri -&gt;
+<span class="fc" id="L29">                          uri.path(ACCOUNTS_PATH)</span>
+<span class="fc" id="L30">                              .queryParamIfPresent(</span>
+<span class="fc" id="L31">                                  &quot;institutionId&quot;, Optional.ofNullable(filter.institutionId()))</span>
+<span class="fc" id="L32">                              .queryParamIfPresent(</span>
+<span class="fc" id="L33">                                  &quot;programId&quot;, Optional.ofNullable(filter.programId()))</span>
+<span class="fc" id="L34">                              .queryParamIfPresent(</span>
+<span class="fc" id="L35">                                  &quot;category&quot;, Optional.ofNullable(filter.actorCategory()))</span>
+<span class="fc" id="L36">                              .queryParamIfPresent(&quot;to&quot;, Optional.ofNullable(filter.to()))</span>
+<span class="fc" id="L37">                              .build())</span>
+<span class="fc" id="L38">                  .retrieve()</span>
+<span class="fc" id="L39">                  .bodyToMono(AccountIndicatorsResponse.class)</span>
+<span class="nc" id="L40">                  .block(timeout))</span>
+<span class="nc" id="L41">          .map(AccountIndicatorsResponse::activated);</span>
+<span class="fc" id="L42">    } catch (Exception e) {</span>
+<span class="fc" id="L43">      log.warn(&quot;Activated accounts not read from the back-office: {}&quot;, e.getMessage());</span>
+<span class="fc" id="L44">      return Optional.empty();</span>
+    }
+  }
+
+  @JsonIgnoreProperties(ignoreUnknown = true)
+<span class="nc" id="L49">  record AccountIndicatorsResponse(Long activated) {}</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>
