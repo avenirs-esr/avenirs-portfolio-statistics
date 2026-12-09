@@ -1,0 +1,22 @@
+<?xml version="1.1" encoding="UTF-8" standalone="no"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet author="nathp" id="1796742000000-1">
+        <createIndex indexName="idx_statistic_event_institution" tableName="statistic_event">
+            <column name="(metadata ->> 'institutionId')" computed="true"/>
+        </createIndex>
+    </changeSet>
+    <changeSet author="nathp" id="1796742000000-2">
+        <createIndex indexName="idx_statistic_event_program" tableName="statistic_event">
+            <column name="(metadata ->> 'programId')" computed="true"/>
+        </createIndex>
+    </changeSet>
+    <changeSet author="nathp" id="1796742000000-3">
+        <createIndex indexName="idx_statistic_event_type_actor_occurred_at" tableName="statistic_event">
+            <column name="event_type"/>
+            <column name="actor_id"/>
+            <column name="occurred_at"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>
