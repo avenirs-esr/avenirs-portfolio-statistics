@@ -17,6 +17,6 @@ and [Conventional Commits](https://www.conventionalcommits.org/) standard.
     - Count of the collected events by type, institution (`institutionId` metadata key) and period:
       `GET /statistics/events/count`, restricted to `ROLE_SUPER_ADMIN`.
 - **Update process**
-    - New database `avenirs_statistics` (schema `dev`), created by `src/main/resources/db/init-db.sql`.
+    - New database `avenirs_statistics` (schema `dev`), created by srv-dev (`services/postgresql/init`).
     - The changelog creates the `statistic_event` table and its two indexes
       (`event_type, occurred_at`) and (`actor_id, occurred_at`).
