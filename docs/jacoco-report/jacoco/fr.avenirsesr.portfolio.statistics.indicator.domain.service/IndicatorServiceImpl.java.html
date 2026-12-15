@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>IndicatorServiceImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">avenirs-portfolio-statistics</a> &gt; <a href="index.source.html" class="el_package">fr.avenirsesr.portfolio.statistics.indicator.domain.service</a> &gt; <span class="el_source">IndicatorServiceImpl.java</span></div><h1>IndicatorServiceImpl.java</h1><pre class="source lang-java linenums">package fr.avenirsesr.portfolio.statistics.indicator.domain.service;
+
+import static fr.avenirsesr.portfolio.common.statistic.domain.model.enums.EStatisticEventType.ACTIVITY_PUBLISHED;
+import static fr.avenirsesr.portfolio.common.statistic.domain.model.enums.EStatisticEventType.ASSESSMENT_SUBMITTED;
+import static fr.avenirsesr.portfolio.common.statistic.domain.model.enums.EStatisticEventType.FEEDBACK_REQUESTED;
+import static fr.avenirsesr.portfolio.common.statistic.domain.model.enums.EStatisticEventType.FEEDBACK_SUBMITTED;
+import static fr.avenirsesr.portfolio.common.statistic.domain.model.enums.EStatisticEventType.SKILL_ADDED;
+import static fr.avenirsesr.portfolio.common.statistic.domain.model.enums.EStatisticEventType.TRACE_CREATED;
+
+import fr.avenirsesr.portfolio.common.error.domain.exception.FieldValidationException;
+import fr.avenirsesr.portfolio.common.error.domain.model.enums.EErrorCode;
+import fr.avenirsesr.portfolio.common.statistic.domain.model.enums.EStatisticEventType;
+import fr.avenirsesr.portfolio.statistics.indicator.domain.model.ActiveUsersIndicator;
+import fr.avenirsesr.portfolio.statistics.indicator.domain.model.CohortActivity;
+import fr.avenirsesr.portfolio.statistics.indicator.domain.model.EngagementIndicator;
+import fr.avenirsesr.portfolio.statistics.indicator.domain.model.GroupCount;
+import fr.avenirsesr.portfolio.statistics.indicator.domain.model.IndicatorFilter;
+import fr.avenirsesr.portfolio.statistics.indicator.domain.model.LoginIndicator;
+import fr.avenirsesr.portfolio.statistics.indicator.domain.model.PeriodCount;
+import fr.avenirsesr.portfolio.statistics.indicator.domain.model.RetentionCohort;
+import fr.avenirsesr.portfolio.statistics.indicator.domain.model.UsageIndicator;
+import fr.avenirsesr.portfolio.statistics.indicator.domain.model.enums.EGranularity;
+import fr.avenirsesr.portfolio.statistics.indicator.domain.model.enums.EGroupBy;
+import fr.avenirsesr.portfolio.statistics.indicator.domain.model.enums.EMetric;
+import fr.avenirsesr.portfolio.statistics.indicator.domain.port.input.IndicatorService;
+import fr.avenirsesr.portfolio.statistics.indicator.domain.port.output.ActivatedAccountProvider;
+import fr.avenirsesr.portfolio.statistics.indicator.domain.port.output.repository.IndicatorRepository;
+import java.time.Clock;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.TreeMap;
+import java.util.function.Function;
+import lombok.AllArgsConstructor;
+
+@AllArgsConstructor
+public class IndicatorServiceImpl implements IndicatorService {
+
+  public static final int MAX_RETENTION_PERIODS = 24;
+
+  private final IndicatorRepository indicatorRepository;
+  private final ActivatedAccountProvider activatedAccountProvider;
+  private final Clock clock;
+
+  @Override
+  public ActiveUsersIndicator activeUsers(IndicatorFilter filter) {
+<span class="fc" id="L49">    long activeUsers = indicatorRepository.measure(filter, EMetric.ACTIVE_USERS.getMeasure());</span>
+<span class="fc" id="L50">    Optional&lt;Long&gt; activatedAccounts = activatedAccountProvider.countActivatedAccounts(filter);</span>
+
+<span class="fc" id="L52">    return new ActiveUsersIndicator(</span>
+        activeUsers,
+<span class="fc" id="L54">        activatedAccounts.orElse(null),</span>
+<span class="fc" id="L55">        rateOfActivated(activeUsers, activatedAccounts));</span>
+  }
+
+  @Override
+  public LoginIndicator logins(IndicatorFilter filter) {
+<span class="fc" id="L60">    long logins = indicatorRepository.measure(filter, EMetric.LOGINS.getMeasure());</span>
+<span class="fc" id="L61">    long loggedInUsers = indicatorRepository.measure(filter, EMetric.LOGGED_IN_USERS.getMeasure());</span>
+<span class="fc" id="L62">    Optional&lt;Long&gt; activatedAccounts = activatedAccountProvider.countActivatedAccounts(filter);</span>
+
+<span class="fc" id="L64">    return new LoginIndicator(</span>
+        logins,
+        loggedInUsers,
+<span class="fc" id="L67">        rateOfActivated(loggedInUsers, activatedAccounts),</span>
+<span class="fc" id="L68">        rate(logins, loggedInUsers));</span>
+  }
+
+  @Override
+  public EngagementIndicator engagement(IndicatorFilter filter) {
+<span class="fc" id="L73">    long activeUsers = indicatorRepository.measure(filter, EMetric.ACTIVE_USERS.getMeasure());</span>
+<span class="fc" id="L74">    long engagedUsers = indicatorRepository.measure(filter, EMetric.ENGAGED_USERS.getMeasure());</span>
+
+<span class="fc" id="L76">    return new EngagementIndicator(activeUsers, engagedUsers, rate(engagedUsers, activeUsers));</span>
+  }
+
+  @Override
+  public UsageIndicator usage(IndicatorFilter filter) {
+<span class="fc" id="L81">    Map&lt;EStatisticEventType, Long&gt; counts =</span>
+<span class="fc" id="L82">        indicatorRepository.countByEventType(</span>
+<span class="fc" id="L83">            filter, EMetric.ENGAGED_USERS.getMeasure().eventTypes());</span>
+<span class="fc" id="L84">    Function&lt;EStatisticEventType, Long&gt; count = type -&gt; counts.getOrDefault(type, 0L);</span>
+
+<span class="fc" id="L86">    return new UsageIndicator(</span>
+<span class="fc" id="L87">        count.apply(ACTIVITY_PUBLISHED),</span>
+<span class="fc" id="L88">        count.apply(SKILL_ADDED),</span>
+<span class="fc" id="L89">        count.apply(TRACE_CREATED),</span>
+<span class="fc" id="L90">        count.apply(FEEDBACK_REQUESTED),</span>
+<span class="fc" id="L91">        count.apply(FEEDBACK_SUBMITTED),</span>
+<span class="fc" id="L92">        rate(count.apply(FEEDBACK_SUBMITTED), count.apply(FEEDBACK_REQUESTED)),</span>
+<span class="fc" id="L93">        count.apply(ASSESSMENT_SUBMITTED));</span>
+  }
+
+  @Override
+  public List&lt;GroupCount&gt; breakdown(IndicatorFilter filter, EMetric metric, EGroupBy groupBy) {
+<span class="fc" id="L98">    return indicatorRepository.measureByGroup(filter, metric.getMeasure(), groupBy);</span>
+  }
+
+  @Override
+  public List&lt;PeriodCount&gt; series(
+      IndicatorFilter filter, EMetric metric, EGranularity granularity) {
+<span class="fc" id="L104">    List&lt;PeriodCount&gt; counts =</span>
+<span class="fc" id="L105">        indicatorRepository.measureByPeriod(filter, metric.getMeasure(), granularity);</span>
+<span class="pc bpc" id="L106" title="2 of 4 branches missed.">    if (filter.from() == null || filter.to() == null) {</span>
+<span class="nc" id="L107">      return counts;</span>
+    }
+
+<span class="fc" id="L110">    Map&lt;LocalDate, Long&gt; countByPeriodStart = new TreeMap&lt;&gt;();</span>
+<span class="fc" id="L111">    counts.forEach(count -&gt; countByPeriodStart.put(count.periodStart(), count.count()));</span>
+<span class="fc bfc" id="L112" title="All 2 branches covered.">    LocalDate end = filter.to().isAfter(today()) ? today() : filter.to();</span>
+<span class="fc" id="L113">    List&lt;PeriodCount&gt; series = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L114">    for (LocalDate periodStart = granularity.truncate(filter.from());</span>
+<span class="fc bfc" id="L115" title="All 2 branches covered.">        !periodStart.isAfter(end);</span>
+<span class="fc" id="L116">        periodStart = granularity.next(periodStart)) {</span>
+<span class="fc" id="L117">      series.add(new PeriodCount(periodStart, countByPeriodStart.getOrDefault(periodStart, 0L)));</span>
+    }
+<span class="fc" id="L119">    return series;</span>
+  }
+
+  @Override
+  public List&lt;RetentionCohort&gt; retention(
+      IndicatorFilter filter, EGranularity granularity, int periods) {
+<span class="fc bfc" id="L125" title="All 4 branches covered.">    if (periods &lt; 1 || periods &gt; MAX_RETENTION_PERIODS) {</span>
+<span class="fc" id="L126">      throw new FieldValidationException(EErrorCode.OUT_OF_RANGE, &quot;periods&quot;);</span>
+    }
+
+<span class="fc" id="L129">    Map&lt;LocalDate, long[]&gt; activeActorsByCohort = new TreeMap&lt;&gt;();</span>
+<span class="fc bfc" id="L130" title="All 2 branches covered.">    for (CohortActivity activity : indicatorRepository.findCohortActivities(filter, granularity)) {</span>
+<span class="fc" id="L131">      long offset = granularity.between(activity.cohortStart(), activity.periodStart());</span>
+<span class="fc bfc" id="L132" title="All 2 branches covered.">      if (offset &lt;= periods) {</span>
+<span class="fc" id="L133">        activeActorsByCohort</span>
+<span class="fc" id="L134">                .computeIfAbsent(activity.cohortStart(), cohort -&gt; new long[periods + 1])[</span>
+                (int) offset] =
+<span class="fc" id="L136">            activity.activeActors();</span>
+      }
+<span class="fc" id="L138">    }</span>
+
+<span class="fc" id="L140">    LocalDate currentPeriodStart = granularity.truncate(today());</span>
+<span class="fc" id="L141">    return activeActorsByCohort.entrySet().stream()</span>
+<span class="fc" id="L142">        .map(</span>
+            entry -&gt;
+<span class="fc" id="L144">                RetentionCohort.of(</span>
+<span class="fc" id="L145">                    entry.getKey(),</span>
+<span class="fc" id="L146">                    entry.getValue(),</span>
+<span class="fc" id="L147">                    (int) granularity.between(entry.getKey(), currentPeriodStart)))</span>
+<span class="fc" id="L148">        .toList();</span>
+  }
+
+  private LocalDate today() {
+<span class="fc" id="L152">    return LocalDate.now(clock);</span>
+  }
+
+  private static Double rateOfActivated(long count, Optional&lt;Long&gt; activatedAccounts) {
+<span class="fc" id="L156">    return activatedAccounts</span>
+<span class="fc bfc" id="L157" title="All 2 branches covered.">        .filter(activated -&gt; activated &gt; 0)</span>
+<span class="fc" id="L158">        .map(activated -&gt; rate(count, activated))</span>
+<span class="fc" id="L159">        .orElse(null);</span>
+  }
+
+  private static double rate(long count, long total) {
+<span class="pc bpc" id="L163" title="1 of 2 branches missed.">    return total == 0 ? 0 : (double) count / total;</span>
+  }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.15.202606040825</span></div></body></html>
