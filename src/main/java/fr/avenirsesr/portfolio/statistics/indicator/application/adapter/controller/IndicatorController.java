@@ -6,18 +6,18 @@ import fr.avenirsesr.portfolio.statistics.indicator.application.adapter.dto.Grou
 import fr.avenirsesr.portfolio.statistics.indicator.application.adapter.dto.LoginsDTO;
 import fr.avenirsesr.portfolio.statistics.indicator.application.adapter.dto.PeriodCountDTO;
 import fr.avenirsesr.portfolio.statistics.indicator.application.adapter.dto.RetentionCohortDTO;
-import fr.avenirsesr.portfolio.statistics.indicator.application.adapter.dto.UsagesDTO;
+import fr.avenirsesr.portfolio.statistics.indicator.application.adapter.dto.UsageDTO;
 import fr.avenirsesr.portfolio.statistics.indicator.application.adapter.mapper.ActiveUsersDtoMapper;
 import fr.avenirsesr.portfolio.statistics.indicator.application.adapter.mapper.EngagementDtoMapper;
 import fr.avenirsesr.portfolio.statistics.indicator.application.adapter.mapper.GroupCountDtoMapper;
 import fr.avenirsesr.portfolio.statistics.indicator.application.adapter.mapper.LoginsDtoMapper;
 import fr.avenirsesr.portfolio.statistics.indicator.application.adapter.mapper.PeriodCountDtoMapper;
 import fr.avenirsesr.portfolio.statistics.indicator.application.adapter.mapper.RetentionCohortDtoMapper;
-import fr.avenirsesr.portfolio.statistics.indicator.application.adapter.mapper.UsagesDtoMapper;
+import fr.avenirsesr.portfolio.statistics.indicator.application.adapter.mapper.UsageDtoMapper;
 import fr.avenirsesr.portfolio.statistics.indicator.application.adapter.request.IndicatorFilterRequest;
 import fr.avenirsesr.portfolio.statistics.indicator.domain.model.enums.EGranularity;
 import fr.avenirsesr.portfolio.statistics.indicator.domain.model.enums.EGroupBy;
-import fr.avenirsesr.portfolio.statistics.indicator.domain.model.enums.EIndicator;
+import fr.avenirsesr.portfolio.statistics.indicator.domain.model.enums.EMetric;
 import fr.avenirsesr.portfolio.statistics.indicator.domain.port.input.IndicatorService;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
@@ -41,6 +41,7 @@ import org.springframework.web.bind.annotation.RestController;
 @Slf4j
 @RequiredArgsConstructor
 @RequestMapping("/statistics/indicators")
+@PreAuthorize("hasAuthority('statistic-event:read')")
 public class IndicatorController {
 
   private final IndicatorService indicatorService;
@@ -48,7 +49,6 @@ public class IndicatorController {
   @Value("${admin.token:}")
   private String adminToken;
 
-  @PreAuthorize("hasAuthority('statistic-event:read')")
   @GetMapping("/active-users")
   public ResponseEntity<ActiveUsersDTO> getActiveUsers(
       @ParameterObject IndicatorFilterRequest filter,
@@ -59,7 +59,6 @@ public class IndicatorController {
         () -> ActiveUsersDtoMapper.INSTANCE.toDTO(indicatorService.activeUsers(filter.toDomain())));
   }
 
-  @PreAuthorize("hasAuthority('statistic-event:read')")
   @GetMapping("/logins")
   public ResponseEntity<LoginsDTO> getLogins(
       @ParameterObject IndicatorFilterRequest filter,
@@ -69,7 +68,6 @@ public class IndicatorController {
         token, () -> LoginsDtoMapper.INSTANCE.toDTO(indicatorService.logins(filter.toDomain())));
   }
 
-  @PreAuthorize("hasAuthority('statistic-event:read')")
   @GetMapping("/engagement")
   public ResponseEntity<EngagementDTO> getEngagement(
       @ParameterObject IndicatorFilterRequest filter,
@@ -80,7 +78,6 @@ public class IndicatorController {
         () -> EngagementDtoMapper.INSTANCE.toDTO(indicatorService.engagement(filter.toDomain())));
   }
 
-  @PreAuthorize("hasAuthority('statistic-event:read')")
   @GetMapping("/retention")
   public ResponseEntity<List<RetentionCohortDTO>> getRetention(
       @ParameterObject IndicatorFilterRequest filter,
@@ -104,56 +101,51 @@ public class IndicatorController {
                 .toList());
   }
 
-  @PreAuthorize("hasAuthority('statistic-event:read')")
   @GetMapping("/usages")
-  public ResponseEntity<UsagesDTO> getUsages(
+  public ResponseEntity<UsageDTO> getUsage(
       @ParameterObject IndicatorFilterRequest filter,
       @RequestHeader(name = "X-ADMIN-TOKEN") String token) {
-    log.debug("Received request to get the usages indicator {}", filter);
+    log.debug("Received request to get the usage indicator {}", filter);
     return respond(
-        token, () -> UsagesDtoMapper.INSTANCE.toDTO(indicatorService.usages(filter.toDomain())));
+        token, () -> UsageDtoMapper.INSTANCE.toDTO(indicatorService.usage(filter.toDomain())));
   }
 
-  @PreAuthorize("hasAuthority('statistic-event:read')")
   @GetMapping("/breakdown")
   public ResponseEntity<List<GroupCountDTO>> getBreakdown(
       @ParameterObject IndicatorFilterRequest filter,
-      @Parameter(in = ParameterIn.QUERY, schema = @Schema(ref = "#/components/schemas/EIndicator"))
+      @Parameter(in = ParameterIn.QUERY, schema = @Schema(ref = "#/components/schemas/EMetric"))
           @RequestParam
-          EIndicator indicator,
+          EMetric metric,
       @Parameter(in = ParameterIn.QUERY, schema = @Schema(ref = "#/components/schemas/EGroupBy"))
           @RequestParam
           EGroupBy groupBy,
       @RequestHeader(name = "X-ADMIN-TOKEN") String token) {
-    log.debug(
-        "Received request to get the breakdown of [{}] by [{}] {}", indicator, groupBy, filter);
+    log.debug("Received request to get the breakdown of [{}] by [{}] {}", metric, groupBy, filter);
     return respond(
         token,
         () ->
-            indicatorService.breakdown(filter.toDomain(), indicator, groupBy).stream()
+            indicatorService.breakdown(filter.toDomain(), metric, groupBy).stream()
                 .map(GroupCountDtoMapper.INSTANCE::toDTO)
                 .toList());
   }
 
-  @PreAuthorize("hasAuthority('statistic-event:read')")
   @GetMapping("/series")
   public ResponseEntity<List<PeriodCountDTO>> getSeries(
       @ParameterObject IndicatorFilterRequest filter,
-      @Parameter(in = ParameterIn.QUERY, schema = @Schema(ref = "#/components/schemas/EIndicator"))
+      @Parameter(in = ParameterIn.QUERY, schema = @Schema(ref = "#/components/schemas/EMetric"))
           @RequestParam
-          EIndicator indicator,
+          EMetric metric,
       @Parameter(
               in = ParameterIn.QUERY,
               schema = @Schema(ref = "#/components/schemas/EGranularity"))
           @RequestParam(defaultValue = "MONTH")
           EGranularity granularity,
       @RequestHeader(name = "X-ADMIN-TOKEN") String token) {
-    log.debug(
-        "Received request to get the series of [{}] by [{}] {}", indicator, granularity, filter);
+    log.debug("Received request to get the series of [{}] by [{}] {}", metric, granularity, filter);
     return respond(
         token,
         () ->
-            indicatorService.series(filter.toDomain(), indicator, granularity).stream()
+            indicatorService.series(filter.toDomain(), metric, granularity).stream()
                 .map(PeriodCountDtoMapper.INSTANCE::toDTO)
                 .toList());
   }

@@ -6,6 +6,7 @@ import fr.avenirsesr.portfolio.statistics.indicator.domain.port.output.Activated
 import fr.avenirsesr.portfolio.statistics.indicator.domain.port.output.repository.IndicatorRepository;
 import fr.avenirsesr.portfolio.statistics.indicator.domain.service.IndicatorServiceImpl;
 import fr.avenirsesr.portfolio.statistics.indicator.infrastructure.adapter.client.BackOfficeActivatedAccountProvider;
+import java.time.Clock;
 import java.time.Duration;
 import java.util.Optional;
 import org.springframework.beans.factory.annotation.Value;
@@ -55,6 +56,6 @@ public class IndicatorServiceConfig {
   public IndicatorService indicatorService(
       IndicatorRepository indicatorRepository, ActivatedAccountProvider activatedAccountProvider) {
     return new TransactionalIndicatorService(
-        new IndicatorServiceImpl(indicatorRepository, activatedAccountProvider));
+        new IndicatorServiceImpl(indicatorRepository, activatedAccountProvider, Clock.systemUTC()));
   }
 }

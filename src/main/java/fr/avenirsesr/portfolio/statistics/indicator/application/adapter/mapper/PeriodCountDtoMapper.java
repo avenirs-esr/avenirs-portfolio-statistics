@@ -10,6 +10,6 @@ public class PeriodCountDtoMapper {
   private PeriodCountDtoMapper() {}
 
   public PeriodCountDTO toDTO(PeriodCount periodCount) {
-    return new PeriodCountDTO(periodCount.period(), periodCount.value());
+    return new PeriodCountDTO(periodCount.periodStart(), periodCount.count());
   }
 }

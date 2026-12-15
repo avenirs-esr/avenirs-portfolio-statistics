@@ -36,7 +36,7 @@ public interface IndicatorJpaRepository extends Repository<StatisticEventEntity,
   @Query(
       value = "select count(*) as events, count(distinct e.actor_id) as actors " + SCOPE + PERIOD,
       nativeQuery = true)
-  CountRow count(
+  CountRow measure(
       @Param("eventTypes") Collection<String> eventTypes,
       @Param("institutionId") String institutionId,
       @Param("programId") String programId,
@@ -65,7 +65,7 @@ public interface IndicatorJpaRepository extends Repository<StatisticEventEntity,
           select case cast(:groupBy as text)
                    when 'ACTOR_CATEGORY' then e.actor_category
                    when 'INSTITUTION' then e.metadata ->> 'institutionId'
-                   else e.metadata ->> 'programId'
+                   when 'PROGRAM' then e.metadata ->> 'programId'
                  end as label,
                  count(*) as events,
                  count(distinct e.actor_id) as actors
@@ -74,7 +74,7 @@ public interface IndicatorJpaRepository extends Repository<StatisticEventEntity,
               + PERIOD
               + "group by 1 order by 1",
       nativeQuery = true)
-  List<GroupRow> countByGroup(
+  List<GroupRow> measureByGroup(
       @Param("groupBy") String groupBy,
       @Param("eventTypes") Collection<String> eventTypes,
       @Param("institutionId") String institutionId,
@@ -92,7 +92,7 @@ public interface IndicatorJpaRepository extends Repository<StatisticEventEntity,
               + PERIOD
               + "group by 1 order by 1",
       nativeQuery = true)
-  List<PeriodRow> countByPeriod(
+  List<PeriodRow> measureByPeriod(
       @Param("unit") String unit,
       @Param("eventTypes") Collection<String> eventTypes,
       @Param("institutionId") String institutionId,
@@ -122,7 +122,7 @@ public interface IndicatorJpaRepository extends Repository<StatisticEventEntity,
               order by c.cohort, s.period
               """,
       nativeQuery = true)
-  List<CohortRow> cohortActivity(
+  List<CohortRow> findCohortActivities(
       @Param("unit") String unit,
       @Param("eventTypes") Collection<String> eventTypes,
       @Param("institutionId") String institutionId,

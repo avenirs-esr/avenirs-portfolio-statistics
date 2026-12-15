@@ -11,7 +11,7 @@ public class OpenApiIndicatorEnumConfiguration {
     return openApi ->
         openApi
             .getComponents()
-            .addSchemas("EIndicator", SwaggerSchema.indicatorSchema)
+            .addSchemas("EMetric", SwaggerSchema.metricSchema)
             .addSchemas("EGranularity", SwaggerSchema.granularitySchema)
             .addSchemas("EGroupBy", SwaggerSchema.groupBySchema);
   }

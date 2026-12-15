@@ -2,7 +2,7 @@ package fr.avenirsesr.portfolio.statistics.indicator.infrastructure.adapter.open
 
 import fr.avenirsesr.portfolio.statistics.indicator.domain.model.enums.EGranularity;
 import fr.avenirsesr.portfolio.statistics.indicator.domain.model.enums.EGroupBy;
-import fr.avenirsesr.portfolio.statistics.indicator.domain.model.enums.EIndicator;
+import fr.avenirsesr.portfolio.statistics.indicator.domain.model.enums.EMetric;
 import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.media.StringSchema;
 import java.util.Arrays;
@@ -10,11 +10,13 @@ import java.util.Arrays;
 public final class SwaggerSchema {
   private SwaggerSchema() {}
 
-  public static final Schema<String> indicatorSchema =
+  public static final Schema<String> metricSchema =
       new StringSchema()
-          .name("EIndicator")
-          ._enum(Arrays.stream(EIndicator.values()).map(Enum::name).toList())
-          .description("Enum for indicator");
+          .name("EMetric")
+          ._enum(Arrays.stream(EMetric.values()).map(Enum::name).toList())
+          .description(
+              "Enum for the metric broken down or followed over time by the breakdown and series"
+                  + " indicators");
   public static final Schema<String> granularitySchema =
       new StringSchema()
           .name("EGranularity")

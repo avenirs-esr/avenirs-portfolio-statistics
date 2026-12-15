@@ -10,22 +10,25 @@ import fr.avenirsesr.portfolio.statistics.indicator.domain.model.RetentionCohort
 import fr.avenirsesr.portfolio.statistics.indicator.domain.model.UsageIndicator;
 import fr.avenirsesr.portfolio.statistics.indicator.domain.model.enums.EGranularity;
 import fr.avenirsesr.portfolio.statistics.indicator.domain.model.enums.EGroupBy;
-import fr.avenirsesr.portfolio.statistics.indicator.domain.model.enums.EIndicator;
+import fr.avenirsesr.portfolio.statistics.indicator.domain.model.enums.EMetric;
 import java.util.List;
 
 public interface IndicatorService {
 
+  // Aggregates
   ActiveUsersIndicator activeUsers(IndicatorFilter filter);
 
   LoginIndicator logins(IndicatorFilter filter);
 
   EngagementIndicator engagement(IndicatorFilter filter);
 
+  UsageIndicator usage(IndicatorFilter filter);
+
+  // Generic analyses
+  List<GroupCount> breakdown(IndicatorFilter filter, EMetric metric, EGroupBy groupBy);
+
+  List<PeriodCount> series(IndicatorFilter filter, EMetric metric, EGranularity granularity);
+
+  // Cohort analysis
   List<RetentionCohort> retention(IndicatorFilter filter, EGranularity granularity, int periods);
-
-  UsageIndicator usages(IndicatorFilter filter);
-
-  List<GroupCount> breakdown(IndicatorFilter filter, EIndicator indicator, EGroupBy groupBy);
-
-  List<PeriodCount> series(IndicatorFilter filter, EIndicator indicator, EGranularity granularity);
 }

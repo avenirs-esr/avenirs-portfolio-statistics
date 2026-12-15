@@ -8,6 +8,7 @@ import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.reactive.function.client.WebClientException;
 
 @Slf4j
 @RequiredArgsConstructor
@@ -39,8 +40,11 @@ public class BackOfficeActivatedAccountProvider implements ActivatedAccountProvi
                   .bodyToMono(AccountIndicatorsResponse.class)
                   .block(timeout))
           .map(AccountIndicatorsResponse::activated);
-    } catch (Exception e) {
-      log.warn("Activated accounts not read from the back-office: {}", e.getMessage());
+    } catch (WebClientException | IllegalStateException e) {
+      log.warn(
+          "Activated accounts not read from the back-office: {} {}",
+          e.getClass().getSimpleName(),
+          e.getMessage());
       return Optional.empty();
     }
   }

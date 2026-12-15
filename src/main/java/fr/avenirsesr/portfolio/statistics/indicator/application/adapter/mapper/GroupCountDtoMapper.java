@@ -10,6 +10,6 @@ public class GroupCountDtoMapper {
   private GroupCountDtoMapper() {}
 
   public GroupCountDTO toDTO(GroupCount groupCount) {
-    return new GroupCountDTO(groupCount.group(), groupCount.value());
+    return new GroupCountDTO(groupCount.group(), groupCount.count());
   }
 }

@@ -30,10 +30,10 @@ public class IndicatorDatabaseRepository implements IndicatorRepository {
   private final IndicatorJpaRepository jpaRepository;
 
   @Override
-  public long count(IndicatorFilter filter, IndicatorMeasure measure) {
+  public long measure(IndicatorFilter filter, IndicatorMeasure measure) {
     var scope = Scope.of(filter, measure.eventTypes());
     return valueOf(
-        jpaRepository.count(
+        jpaRepository.measure(
             scope.eventTypes(),
             scope.institutionId(),
             scope.programId(),
@@ -61,12 +61,12 @@ public class IndicatorDatabaseRepository implements IndicatorRepository {
   }
 
   @Override
-  public List<GroupCount> countByGroup(
+  public List<GroupCount> measureByGroup(
       IndicatorFilter filter, IndicatorMeasure measure, EGroupBy groupBy) {
     var scope = Scope.of(filter, measure.eventTypes());
     return jpaRepository
-        .countByGroup(
-            groupBy.name(),
+        .measureByGroup(
+            groupKeyOf(groupBy),
             scope.eventTypes(),
             scope.institutionId(),
             scope.programId(),
@@ -79,11 +79,11 @@ public class IndicatorDatabaseRepository implements IndicatorRepository {
   }
 
   @Override
-  public List<PeriodCount> countByPeriod(
+  public List<PeriodCount> measureByPeriod(
       IndicatorFilter filter, IndicatorMeasure measure, EGranularity granularity) {
     var scope = Scope.of(filter, measure.eventTypes());
     return jpaRepository
-        .countByPeriod(
+        .measureByPeriod(
             unitOf(granularity),
             scope.eventTypes(),
             scope.institutionId(),
@@ -97,10 +97,11 @@ public class IndicatorDatabaseRepository implements IndicatorRepository {
   }
 
   @Override
-  public List<CohortActivity> cohortActivity(IndicatorFilter filter, EGranularity granularity) {
+  public List<CohortActivity> findCohortActivities(
+      IndicatorFilter filter, EGranularity granularity) {
     var scope = Scope.of(filter, Set.of());
     return jpaRepository
-        .cohortActivity(
+        .findCohortActivities(
             unitOf(granularity),
             scope.eventTypes(),
             scope.institutionId(),
@@ -117,8 +118,21 @@ public class IndicatorDatabaseRepository implements IndicatorRepository {
     return measure.distinctActors() ? row.getActors() : row.getEvents();
   }
 
+  private static String groupKeyOf(EGroupBy groupBy) {
+    return switch (groupBy) {
+      case ACTOR_CATEGORY -> "ACTOR_CATEGORY";
+      case INSTITUTION -> "INSTITUTION";
+      case PROGRAM -> "PROGRAM";
+    };
+  }
+
+  // Unit of the PostgreSQL date_trunc function
   private static String unitOf(EGranularity granularity) {
-    return granularity.name().toLowerCase();
+    return switch (granularity) {
+      case DAY -> "day";
+      case WEEK -> "week";
+      case MONTH -> "month";
+    };
   }
 
   private record Scope(

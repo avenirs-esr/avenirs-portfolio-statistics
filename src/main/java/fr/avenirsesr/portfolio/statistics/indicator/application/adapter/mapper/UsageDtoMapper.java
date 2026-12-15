@@ -1,16 +1,16 @@
 package fr.avenirsesr.portfolio.statistics.indicator.application.adapter.mapper;
 
-import fr.avenirsesr.portfolio.statistics.indicator.application.adapter.dto.UsagesDTO;
+import fr.avenirsesr.portfolio.statistics.indicator.application.adapter.dto.UsageDTO;
 import fr.avenirsesr.portfolio.statistics.indicator.domain.model.UsageIndicator;
 
-public class UsagesDtoMapper {
+public class UsageDtoMapper {
 
-  public static final UsagesDtoMapper INSTANCE = new UsagesDtoMapper();
+  public static final UsageDtoMapper INSTANCE = new UsageDtoMapper();
 
-  private UsagesDtoMapper() {}
+  private UsageDtoMapper() {}
 
-  public UsagesDTO toDTO(UsageIndicator usageIndicator) {
-    return new UsagesDTO(
+  public UsageDTO toDTO(UsageIndicator usageIndicator) {
+    return new UsageDTO(
         usageIndicator.activitiesPublished(),
         usageIndicator.skillsAdded(),
         usageIndicator.tracesCreated(),

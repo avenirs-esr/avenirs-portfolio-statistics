@@ -43,7 +43,8 @@ class IndicatorDatabaseRepositoryIT extends PostgresContainerConfigurationTest {
   private static final IndicatorFilter FIRST_QUARTER =
       new IndicatorFilter(
           LocalDate.parse("2026-01-01"), LocalDate.parse("2026-03-31"), INSTITUTION_ID, null, null);
-  private static final IndicatorMeasure LOGINS = IndicatorMeasure.events(Set.of(USER_LOGGED_IN));
+  private static final IndicatorMeasure LOGINS =
+      IndicatorMeasure.countEvents(Set.of(USER_LOGGED_IN));
 
   @Autowired private IndicatorDatabaseRepository repository;
   @Autowired private StatisticEventRepository statisticEventRepository;
@@ -78,14 +79,17 @@ class IndicatorDatabaseRepositoryIT extends PostgresContainerConfigurationTest {
     void thenActorsAndEventsShouldBeCountedWithinTheFilters() {
       BddLogger.when("counting over the first quarter of the institution");
       BddLogger.then("distinct actors, events and types are counted in the scope only");
-      assertThat(repository.count(FIRST_QUARTER, IndicatorMeasure.actors(Set.of()))).isEqualTo(3);
-      assertThat(repository.count(FIRST_QUARTER, LOGINS)).isEqualTo(5);
-      assertThat(repository.count(FIRST_QUARTER, IndicatorMeasure.actors(Set.of(USER_LOGGED_IN))))
+      assertThat(repository.measure(FIRST_QUARTER, IndicatorMeasure.countDistinctActors(Set.of())))
+          .isEqualTo(3);
+      assertThat(repository.measure(FIRST_QUARTER, LOGINS)).isEqualTo(5);
+      assertThat(
+              repository.measure(
+                  FIRST_QUARTER, IndicatorMeasure.countDistinctActors(Set.of(USER_LOGGED_IN))))
           .isEqualTo(2);
       assertThat(
-              repository.count(
+              repository.measure(
                   FIRST_QUARTER,
-                  IndicatorMeasure.actors(Set.of(TRACE_CREATED, FEEDBACK_REQUESTED))))
+                  IndicatorMeasure.countDistinctActors(Set.of(TRACE_CREATED, FEEDBACK_REQUESTED))))
           .isEqualTo(2);
     }
 
@@ -93,15 +97,16 @@ class IndicatorDatabaseRepositoryIT extends PostgresContainerConfigurationTest {
     void thenTheProgramCategoryAndPeriodShouldFilter() {
       BddLogger.when("counting with a program, a category or a shorter period");
       BddLogger.then("each filter narrows the count");
-      assertThat(repository.count(new IndicatorFilter(null, null, null, PROGRAM_ID, null), LOGINS))
+      assertThat(
+              repository.measure(new IndicatorFilter(null, null, null, PROGRAM_ID, null), LOGINS))
           .isEqualTo(3);
       assertThat(
-              repository.count(
+              repository.measure(
                   new IndicatorFilter(null, null, null, null, EUserCategory.STUDENT),
-                  IndicatorMeasure.actors(Set.of())))
+                  IndicatorMeasure.countDistinctActors(Set.of())))
           .isEqualTo(3);
       assertThat(
-              repository.count(
+              repository.measure(
                   new IndicatorFilter(
                       null, LocalDate.parse("2026-01-31"), INSTITUTION_ID, null, null),
                   LOGINS))
@@ -131,8 +136,10 @@ class IndicatorDatabaseRepositoryIT extends PostgresContainerConfigurationTest {
       BddLogger.when("splitting the active users by actor category");
       BddLogger.then("each category holds its distinct actors");
       assertThat(
-              repository.countByGroup(
-                  FIRST_QUARTER, IndicatorMeasure.actors(Set.of()), EGroupBy.ACTOR_CATEGORY))
+              repository.measureByGroup(
+                  FIRST_QUARTER,
+                  IndicatorMeasure.countDistinctActors(Set.of()),
+                  EGroupBy.ACTOR_CATEGORY))
           .containsExactly(new GroupCount("STAFF", 1), new GroupCount("STUDENT", 2));
     }
 
@@ -140,15 +147,16 @@ class IndicatorDatabaseRepositoryIT extends PostgresContainerConfigurationTest {
     void thenTheEventsWithoutProgramShouldFallInANullGroup() {
       BddLogger.when("splitting the logins by program");
       BddLogger.then("the logins without program are grouped under null");
-      assertThat(repository.countByGroup(FIRST_QUARTER, LOGINS, EGroupBy.PROGRAM))
-          .containsExactly(new GroupCount(PROGRAM_ID.toString(), 3), new GroupCount(null, 2));
+      assertThat(repository.measureByGroup(FIRST_QUARTER, LOGINS, EGroupBy.PROGRAM))
+          .containsExactly(
+              new GroupCount(PROGRAM_ID.toString(), 3), new GroupCount(GroupCount.UNKNOWN, 2));
     }
 
     @Test
     void thenTheEventsShouldBeCountedByMonth() {
       BddLogger.when("counting the logins by month");
       BddLogger.then("each month starts on its first day");
-      assertThat(repository.countByPeriod(FIRST_QUARTER, LOGINS, EGranularity.MONTH))
+      assertThat(repository.measureByPeriod(FIRST_QUARTER, LOGINS, EGranularity.MONTH))
           .containsExactly(
               new PeriodCount(LocalDate.parse("2026-01-01"), 3),
               new PeriodCount(LocalDate.parse("2026-02-01"), 1),
@@ -159,7 +167,7 @@ class IndicatorDatabaseRepositoryIT extends PostgresContainerConfigurationTest {
     void thenTheActorsShouldBeFollowedFromTheirCohort() {
       BddLogger.when("reading the monthly activity of each cohort");
       BddLogger.then("the january cohort is followed in february and march");
-      assertThat(repository.cohortActivity(FIRST_QUARTER, EGranularity.MONTH))
+      assertThat(repository.findCohortActivities(FIRST_QUARTER, EGranularity.MONTH))
           .containsExactly(
               new CohortActivity(LocalDate.parse("2026-01-01"), LocalDate.parse("2026-01-01"), 3),
               new CohortActivity(LocalDate.parse("2026-01-01"), LocalDate.parse("2026-02-01"), 2),
