@@ -112,7 +112,7 @@ class IndicatorControllerIT extends PostgresContainerConfigurationTest {
           get(
               "/series",
               uri ->
-                  uri.queryParam("indicator", "LOGINS")
+                  uri.queryParam("metric", "LOGINS")
                       .queryParam("granularity", "MONTH")
                       .queryParam("from", "2026-01-01")
                       .queryParam("to", "2026-03-31"));
@@ -124,13 +124,13 @@ class IndicatorControllerIT extends PostgresContainerConfigurationTest {
           .expectBody()
           .jsonPath("$.length()")
           .isEqualTo(3)
-          .jsonPath("$[0].period")
+          .jsonPath("$[0].periodStart")
           .isEqualTo("2026-01-01")
-          .jsonPath("$[0].value")
+          .jsonPath("$[0].count")
           .isEqualTo(1)
-          .jsonPath("$[1].value")
+          .jsonPath("$[1].count")
           .isEqualTo(0)
-          .jsonPath("$[2].value")
+          .jsonPath("$[2].count")
           .isEqualTo(1);
     }
 

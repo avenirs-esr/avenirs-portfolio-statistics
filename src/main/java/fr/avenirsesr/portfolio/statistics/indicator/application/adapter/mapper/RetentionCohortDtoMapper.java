@@ -12,9 +12,9 @@ public class RetentionCohortDtoMapper {
 
   public RetentionCohortDTO toDTO(RetentionCohort retentionCohort) {
     return new RetentionCohortDTO(
-        retentionCohort.cohort(),
-        retentionCohort.actors(),
-        retentionCohort.periods().stream()
+        retentionCohort.cohortStart(),
+        retentionCohort.cohortSize(),
+        retentionCohort.retentionPeriods().stream()
             .map(
                 period ->
                     new RetentionPeriodDTO(

@@ -5,11 +5,11 @@ import java.util.Set;
 
 public record IndicatorMeasure(Set<EStatisticEventType> eventTypes, boolean distinctActors) {
 
-  public static IndicatorMeasure events(Set<EStatisticEventType> eventTypes) {
+  public static IndicatorMeasure countEvents(Set<EStatisticEventType> eventTypes) {
     return new IndicatorMeasure(Set.copyOf(eventTypes), false);
   }
 
-  public static IndicatorMeasure actors(Set<EStatisticEventType> eventTypes) {
+  public static IndicatorMeasure countDistinctActors(Set<EStatisticEventType> eventTypes) {
     return new IndicatorMeasure(Set.copyOf(eventTypes), true);
   }
 }

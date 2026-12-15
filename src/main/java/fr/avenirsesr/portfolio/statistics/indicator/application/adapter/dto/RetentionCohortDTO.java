@@ -4,5 +4,10 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDate;
 import java.util.List;
 
-@Schema(requiredProperties = {"cohort", "actors", "periods"})
-public record RetentionCohortDTO(LocalDate cohort, long actors, List<RetentionPeriodDTO> periods) {}
+@Schema(
+    requiredProperties = {"cohortStart", "cohortSize", "retentionPeriods"},
+    description =
+        "Actors first seen in the period starting at cohortStart, followed on the elapsed"
+            + " periods only")
+public record RetentionCohortDTO(
+    LocalDate cohortStart, long cohortSize, List<RetentionPeriodDTO> retentionPeriods) {}

@@ -14,15 +14,16 @@ import java.util.Set;
 
 public interface IndicatorRepository {
 
-  long count(IndicatorFilter filter, IndicatorMeasure measure);
+  long measure(IndicatorFilter filter, IndicatorMeasure measure);
 
   Map<EStatisticEventType, Long> countByEventType(
       IndicatorFilter filter, Set<EStatisticEventType> eventTypes);
 
-  List<GroupCount> countByGroup(IndicatorFilter filter, IndicatorMeasure measure, EGroupBy groupBy);
+  List<GroupCount> measureByGroup(
+      IndicatorFilter filter, IndicatorMeasure measure, EGroupBy groupBy);
 
-  List<PeriodCount> countByPeriod(
+  List<PeriodCount> measureByPeriod(
       IndicatorFilter filter, IndicatorMeasure measure, EGranularity granularity);
 
-  List<CohortActivity> cohortActivity(IndicatorFilter filter, EGranularity granularity);
+  List<CohortActivity> findCohortActivities(IndicatorFilter filter, EGranularity granularity);
 }

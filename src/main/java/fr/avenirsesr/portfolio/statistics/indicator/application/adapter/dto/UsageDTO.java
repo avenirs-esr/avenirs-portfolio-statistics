@@ -12,7 +12,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
       "feedbackCompletionRate",
       "assessmentsSubmitted"
     })
-public record UsagesDTO(
+public record UsageDTO(
     long activitiesPublished,
     long skillsAdded,
     long tracesCreated,

@@ -10,7 +10,7 @@ import fr.avenirsesr.portfolio.statistics.indicator.domain.model.RetentionCohort
 import fr.avenirsesr.portfolio.statistics.indicator.domain.model.UsageIndicator;
 import fr.avenirsesr.portfolio.statistics.indicator.domain.model.enums.EGranularity;
 import fr.avenirsesr.portfolio.statistics.indicator.domain.model.enums.EGroupBy;
-import fr.avenirsesr.portfolio.statistics.indicator.domain.model.enums.EIndicator;
+import fr.avenirsesr.portfolio.statistics.indicator.domain.model.enums.EMetric;
 import fr.avenirsesr.portfolio.statistics.indicator.domain.port.input.IndicatorService;
 import java.util.List;
 import lombok.AllArgsConstructor;
@@ -37,25 +37,24 @@ public class TransactionalIndicatorService implements IndicatorService {
   }
 
   @Override
-  public List<RetentionCohort> retention(
-      IndicatorFilter filter, EGranularity granularity, int periods) {
-    return delegate.retention(filter, granularity, periods);
+  public UsageIndicator usage(IndicatorFilter filter) {
+    return delegate.usage(filter);
   }
 
   @Override
-  public UsageIndicator usages(IndicatorFilter filter) {
-    return delegate.usages(filter);
-  }
-
-  @Override
-  public List<GroupCount> breakdown(
-      IndicatorFilter filter, EIndicator indicator, EGroupBy groupBy) {
-    return delegate.breakdown(filter, indicator, groupBy);
+  public List<GroupCount> breakdown(IndicatorFilter filter, EMetric metric, EGroupBy groupBy) {
+    return delegate.breakdown(filter, metric, groupBy);
   }
 
   @Override
   public List<PeriodCount> series(
-      IndicatorFilter filter, EIndicator indicator, EGranularity granularity) {
-    return delegate.series(filter, indicator, granularity);
+      IndicatorFilter filter, EMetric metric, EGranularity granularity) {
+    return delegate.series(filter, metric, granularity);
+  }
+
+  @Override
+  public List<RetentionCohort> retention(
+      IndicatorFilter filter, EGranularity granularity, int periods) {
+    return delegate.retention(filter, granularity, periods);
   }
 }
