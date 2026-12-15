@@ -37,7 +37,20 @@
              its DTO constraints are enforced by the domain layer, which owns the returned
              error codes. Staying on the 2.x line keeps the API contract unchanged. -->
         <springdoc.version>2.8.6</springdoc.version>
+        <!-- avenirs-portfolio-common, published on GitHub Packages: the latest release by default.
+             A CI build of a pull request can pass -Davenirs-common.version=<branch>-SNAPSHOT;
+             a release of this service freezes it (mvn versions:resolve-ranges). -->
+        <avenirs-common.version>[1.0,)</avenirs-common.version>
     </properties>
+    <repositories>
+        <repository>
+            <id>github</id>
+            <url>https://maven.pkg.github.com/avenirs-esr/avenirs-portfolio-common</url>
+            <snapshots>
+                <enabled>true</enabled>
+            </snapshots>
+        </repository>
+    </repositories>
     <dependencyManagement>
         <dependencies>
             <dependency>
@@ -50,6 +63,11 @@
         </dependencies>
     </dependencyManagement>
     <dependencies>
+        <dependency>
+            <groupId>fr.avenirsesr.portfolio</groupId>
+            <artifactId>avenirs-portfolio-common</artifactId>
+            <version>${avenirs-common.version}</version>
+        </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-jpa</artifactId>
@@ -210,39 +228,6 @@
                 </configuration>
             </plugin>
             <plugin>
-                <groupId>org.codehaus.mojo</groupId>
-                <artifactId>build-helper-maven-plugin</artifactId>
-                <version>3.3.0</version>
-                <executions>
-                    <execution>
-                        <id>add-source</id>
-                        <phase>generate-sources</phase>
-                        <goals>
-                            <goal>add-source</goal>
-                        </goals>
-                        <configuration>
-                            <sources>
-                                <source>libs/avenirs-portfolio-common/src/main/java</source>
-                            </sources>
-                        </configuration>
-                    </execution>
-                    <execution>
-                        <id>add-resource</id>
-                        <phase>generate-resources</phase>
-                        <goals>
-                            <goal>add-resource</goal>
-                        </goals>
-                        <configuration>
-                            <resources>
-                                <resource>
-                                    <directory>libs/avenirs-portfolio-common/src/main/resources</directory>
-                                </resource>
-                            </resources>
-                        </configuration>
-                    </execution>
-                </executions>
-            </plugin>
-            <plugin>
                 <groupId>org.jacoco</groupId>
                 <artifactId>jacoco-maven-plugin</artifactId>
                 <version>0.8.15</version>
@@ -395,8 +380,6 @@
                     <excludeRoots>
                         <!-- MapStruct output: not ours to lint -->
                         <excludeRoot>${project.build.directory}/generated-sources/annotations</excludeRoot>
-                        <!-- Owned by the avenirs-portfolio-common repository, which lints it itself -->
-                        <excludeRoot>libs/avenirs-portfolio-common/src/main/java</excludeRoot>
                     </excludeRoots>
                 </configuration>
             </plugin>
